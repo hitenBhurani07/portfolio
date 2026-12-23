@@ -29,11 +29,11 @@ export function WorkSection() {
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
-        <p className="font-mono text-xs uppercase tracking-widest text-[#F59E0B]">
+        <p className="font-mono text-xs uppercase tracking-widest text-accent">
           01 // SELECTED SYSTEMS
         </p>
         <h2 className="mt-3 font-syne text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Flagship Architecture<span className="text-[#F59E0B]">.</span>
+          Flagship Architecture<span className="text-accent">.</span>
         </h2>
       </motion.div>
 
@@ -57,6 +57,7 @@ export function WorkSection() {
               className="h-full"
             >
               <SpotlightCard
+                dataCursor="INSPECT"
                 onClick={() => setSelectedProject(project)}
                 onHoverChange={(hovered) =>
                   setHoveredId(hovered ? project.id : null)
@@ -104,12 +105,12 @@ export function WorkSection() {
                     </p>
                   </div>
 
-                  <div className="flex flex-col gap-4 border-t border-white/[0.06] pt-4">
+                  <div className="flex flex-col gap-4 border-t border-border pt-4">
                     <div className="flex flex-wrap gap-1.5">
                       {project.stack.map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-muted"
+                          className="rounded-md border border-border bg-background/70 px-2 py-0.5 font-mono text-[11px] text-muted"
                         >
                           {tech}
                         </span>
@@ -118,7 +119,7 @@ export function WorkSection() {
 
                     {/* Dual Actions: Inspect Architecture + Direct GitHub Repo */}
                     <div className="flex items-center justify-between gap-3 pt-1">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors group-hover:text-[#F59E0B]">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors group-hover:text-accent">
                         <span>Inspect Architecture</span>
                         <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
                       </span>
@@ -129,7 +130,7 @@ export function WorkSection() {
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         aria-label={`Open ${project.title} GitHub repository`}
-                        className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B]"
+                        className="inline-flex items-center gap-1 rounded-full border border-border bg-background/70 px-3 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-accent hover:text-accent"
                       >
                         <span>GitHub Repo</span>
                         <ArrowUpRight className="h-3 w-3" />
@@ -152,11 +153,11 @@ export function WorkSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="group mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0D0D12]/80 p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-all duration-300 hover:border-[#F59E0B]/40 hover:bg-[#0D0D12] sm:flex-row sm:items-center sm:px-8 sm:py-7"
+        className="group mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 transition-all duration-300 hover:border-accent/60 sm:flex-row sm:items-center sm:px-8 sm:py-7"
       >
         <div>
-          <p className="font-syne text-xl font-bold tracking-tight text-foreground transition-colors group-hover:text-white sm:text-2xl">
-            And Many More<span className="text-[#F59E0B]">...</span>
+          <p className="font-syne text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            And Many More<span className="text-accent">...</span>
           </p>
           <p className="mt-1 font-mono text-xs text-muted sm:text-sm">
             Explore more repositories, AI experiments, Web3 contracts &amp;
@@ -164,7 +165,7 @@ export function WorkSection() {
           </p>
         </div>
 
-        <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-2 font-mono text-xs font-medium text-[#F59E0B] transition-colors group-hover:bg-[#F59E0B] group-hover:text-[#050507]">
+        <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-accent/35 bg-accent/10 px-4 py-2 font-mono text-xs font-medium text-accent transition-colors group-hover:bg-accent group-hover:text-accent-contrast">
           <span>github.com/hitenBhurani07</span>
           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
         </div>

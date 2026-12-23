@@ -94,11 +94,11 @@ export function JourneySection() {
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
-        <p className="font-mono text-xs uppercase tracking-widest text-[#F59E0B]">
+        <p className="font-mono text-xs uppercase tracking-widest text-accent">
           03 // TRAJECTORY
         </p>
         <h2 className="mt-3 font-syne text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-          The Path<span className="text-[#F59E0B]">.</span>
+          The Path<span className="text-accent">.</span>
         </h2>
       </motion.div>
 
@@ -109,14 +109,14 @@ export function JourneySection() {
           {/* Background track line */}
           <div
             aria-hidden="true"
-            className="absolute top-2 bottom-2 left-3 w-px bg-white/[0.08] sm:left-3.5"
+            className="absolute top-2 bottom-2 left-3 w-px bg-border sm:left-3.5"
           />
 
-          {/* Scroll-linked glowing amber progress beam */}
+          {/* Scroll-linked glowing accent progress beam */}
           <motion.div
             aria-hidden="true"
             style={{ scaleY: smoothProgress, originY: 0 }}
-            className="absolute top-2 bottom-2 left-3 w-px bg-gradient-to-b from-[#F59E0B] via-[#F59E0B] to-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.65)] sm:left-3.5"
+            className="absolute top-2 bottom-2 left-3 w-px bg-accent shadow-[0_0_12px_var(--accent)] sm:left-3.5"
           />
 
           <div className="space-y-6">
@@ -139,14 +139,14 @@ export function JourneySection() {
                   whileInView={{ scale: 1, opacity: 1 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.4, delay: index * 0.08 }}
-                  className="absolute -left-8 top-6 flex h-6 w-6 items-center justify-center rounded-full border border-[#F59E0B]/40 bg-[#050507] sm:-left-9"
+                  className="absolute -left-8 top-6 flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 bg-background sm:-left-9"
                 >
-                  <span className="h-2 w-2 rounded-full bg-[#F59E0B] shadow-[0_0_10px_#F59E0B]" />
+                  <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
                 </motion.span>
 
                 {/* Glass Milestone Card */}
-                <div className="rounded-2xl border border-white/[0.08] bg-[#0D0D12] p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors duration-300 hover:border-white/[0.14]">
-                  <span className="inline-block rounded-full border border-[#F59E0B]/25 bg-[#F59E0B]/10 px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-[#F59E0B]">
+                <div className="rounded-2xl border border-border bg-surface p-6 transition-colors duration-300 hover:border-accent/50">
+                  <span className="inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-accent">
                     {milestone.period}
                   </span>
 
@@ -171,17 +171,17 @@ export function JourneySection() {
           transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-5 lg:sticky lg:top-28"
         >
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#09090D] shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
             {/* Terminal Window Header */}
-            <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.02] px-4 py-3">
+            <div className="flex items-center justify-between border-b border-border bg-background/50 px-4 py-3">
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-foreground/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-foreground/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-foreground/20" />
               </div>
 
               <div className="flex items-center gap-1.5 font-mono text-xs text-muted">
-                <Terminal className="h-3.5 w-3.5 text-[#F59E0B]" />
+                <Terminal className="h-3.5 w-3.5 text-accent" />
                 <span>status.log</span>
               </div>
 
@@ -205,10 +205,10 @@ export function JourneySection() {
               </div>
 
               {/* Key-Value Rows */}
-              <div className="space-y-3 border-t border-white/[0.06] pt-4">
+              <div className="space-y-3 border-t border-border pt-4">
                 {TERMINAL_ROWS.map((row) => (
                   <div key={row.key} className="flex flex-col gap-0.5">
-                    <span className="text-[10px] uppercase tracking-widest text-[#F59E0B]/85">
+                    <span className="text-[10px] uppercase tracking-widest text-accent">
                       {row.key}
                     </span>
                     <span className="leading-relaxed text-foreground/90">
@@ -219,14 +219,14 @@ export function JourneySection() {
               </div>
 
               {/* Interactive Command Footer */}
-              <div className="border-t border-white/[0.06] pt-4">
+              <div className="border-t border-border pt-4">
                 <button
                   type="button"
                   onClick={scrollToContact}
-                  className="group flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left font-mono text-xs text-foreground transition-all duration-200 hover:border-[#F59E0B]/50 hover:bg-[#F59E0B]/10"
+                  className="group flex w-full items-center justify-between rounded-xl border border-border bg-background/60 px-4 py-3 text-left font-mono text-xs text-foreground transition-all duration-200 hover:border-accent/60 hover:bg-accent/10"
                 >
                   <span className="flex items-center gap-2">
-                    <span className="text-[#F59E0B]">&gt;</span>
+                    <span className="text-accent">&gt;</span>
                     <span>ping hiten --contact</span>
                     <motion.span
                       animate={{ opacity: [1, 0, 1] }}
@@ -235,10 +235,10 @@ export function JourneySection() {
                         duration: 1.05,
                         ease: "linear",
                       }}
-                      className="inline-block h-3.5 w-1.5 bg-[#F59E0B]"
+                      className="inline-block h-3.5 w-1.5 bg-accent"
                     />
                   </span>
-                  <ArrowDownRight className="h-3.5 w-3.5 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-[#F59E0B]" />
+                  <ArrowDownRight className="h-3.5 w-3.5 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-accent" />
                 </button>
               </div>
             </div>

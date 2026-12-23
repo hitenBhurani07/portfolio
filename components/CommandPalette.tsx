@@ -11,6 +11,7 @@ import {
   Search,
   Terminal,
 } from "lucide-react";
+import { useSound } from "@/lib/soundEngine";
 
 type CommandGroup = "NAVIGATION" | "ACTIONS" | "SYSTEM";
 
@@ -147,6 +148,7 @@ export function CommandPalette() {
   const [showWhoami, setShowWhoami] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const { playClick } = useSound();
 
   useEffect(() => {
     setMounted(true);
@@ -170,6 +172,7 @@ export function CommandPalette() {
         event.preventDefault();
         setIsOpen((prev) => {
           if (!prev) {
+            playClick();
             setQuery("");
             setSelectedIndex(0);
             setShowWhoami(false);
@@ -187,7 +190,7 @@ export function CommandPalette() {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, handleCustomOpen);
     };
-  }, [openPalette]);
+  }, [openPalette, playClick]);
 
   // Lock body scroll & autofocus input when open
   useEffect(() => {

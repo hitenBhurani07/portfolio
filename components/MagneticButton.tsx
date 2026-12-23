@@ -2,6 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useSound } from "@/lib/soundEngine";
 
 interface MagneticButtonProps {
   children: ReactNode;
@@ -19,6 +20,7 @@ export function MagneticButton({
   strength = 0.28,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const { playHover } = useSound();
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -47,6 +49,7 @@ export function MagneticButton({
   return (
     <motion.div
       ref={ref}
+      onMouseEnter={playHover}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ x: springX, y: springY }}

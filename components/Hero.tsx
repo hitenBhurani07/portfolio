@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowDownRight, Mail, Sparkles } from "lucide-react";
 import { MagneticButton } from "@/components/MagneticButton";
 import { FORMATIONS, HeroCanvas } from "@/components/HeroCanvas";
+import { useSound } from "@/lib/soundEngine";
 
 const HEADLINE_WORDS = [
   "I",
@@ -46,11 +47,13 @@ export function Hero() {
   const [formationIndex, setFormationIndex] = useState(0);
   const [shockwaveSignal, setShockwaveSignal] = useState(0);
   const [mouseNorm, setMouseNorm] = useState({ x: 0, y: 0, active: false });
+  const { playMorph } = useSound();
 
   const triggerMorph = useCallback(() => {
+    playMorph();
     setFormationIndex((prev) => (prev + 1) % FORMATIONS.length);
     setShockwaveSignal((prev) => prev + 1);
-  }, []);
+  }, [playMorph]);
 
   const handleMouseMove = (event: React.MouseEvent<HTMLElement>) => {
     const el = sectionRef.current;
@@ -85,7 +88,7 @@ export function Hero() {
       {/* Subtle Bottom Vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#050507] via-[#050507]/70 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-background via-background/70 to-transparent"
       />
 
       {/* Main Full-Bleed Editorial Stage */}
@@ -96,7 +99,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-6 font-mono text-xs uppercase tracking-widest text-[#F59E0B] sm:text-sm"
+            className="mb-6 font-mono text-xs uppercase tracking-widest text-accent sm:text-sm"
           >
             HITEN BHURANI // SYSTEMS &amp; GRAPHICS ENGINEER
           </motion.p>
@@ -117,9 +120,7 @@ export function Hero() {
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   className={`inline-block ${
-                    word === "outlast."
-                      ? "bg-gradient-to-r from-[#F59E0B] via-amber-300 to-[#EA580C] bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(245,158,11,0.35)]"
-                      : ""
+                    word === "outlast." ? "text-accent" : ""
                   }`}
                 >
                   {word}
@@ -137,7 +138,7 @@ export function Hero() {
               delay: 0.55,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="mt-7 max-w-2xl font-sans text-base leading-relaxed text-[#A1A1AA] sm:text-lg"
+            className="mt-7 max-w-2xl font-sans text-base leading-relaxed text-muted sm:text-lg"
           >
             Final-year Computer Engineering student at VESIT Mumbai (8.37 CGPA).
             Building production-grade AI pipelines, full-stack platforms, and
@@ -162,7 +163,7 @@ export function Hero() {
                   e.preventDefault();
                   scrollToSection("#work");
                 }}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#F59E0B] px-6 py-3.5 text-sm font-semibold text-[#050507] shadow-[0_0_25px_rgba(245,158,11,0.28)] transition-all duration-200 hover:bg-[#fbbf24] hover:shadow-[0_0_35px_rgba(245,158,11,0.45)]"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-accent-contrast shadow-[0_0_25px_color-mix(in_srgb,var(--accent)_30%,transparent)] transition-all duration-200 hover:opacity-95"
               >
                 <span>Explore Flagship Work</span>
                 <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -176,9 +177,9 @@ export function Hero() {
                   e.preventDefault();
                   scrollToSection("#contact");
                 }}
-                className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-medium text-foreground backdrop-blur-sm transition-colors duration-200 hover:border-white/25 hover:bg-white/10"
+                className="inline-flex items-center gap-2.5 rounded-full border border-border bg-surface/75 px-6 py-3.5 text-sm font-medium text-foreground backdrop-blur-sm transition-colors duration-200 hover:border-accent"
               >
-                <Mail className="h-4 w-4 text-[#F59E0B]" />
+                <Mail className="h-4 w-4 text-accent" />
                 <span>Initiate Contact</span>
               </a>
             </MagneticButton>
@@ -192,18 +193,18 @@ export function Hero() {
           transition={{ duration: 0.6, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
           className="pointer-events-auto mt-10 self-start lg:mt-0 lg:self-end"
         >
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#0D0D12]/75 px-4 py-2.5 font-mono text-[11px] text-muted backdrop-blur-md shadow-xl">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface/80 px-4 py-2.5 font-mono text-[11px] text-muted backdrop-blur-md shadow-xl">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#F59E0B] shadow-[0_0_8px_#F59E0B]" />
+              <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
               <span className="text-foreground">MESH: {activeFormation}</span>
             </div>
-            <span className="text-white/15">|</span>
+            <span className="opacity-25">|</span>
             <span>NODES: 6,500</span>
-            <span className="hidden sm:inline text-white/15">|</span>
+            <span className="hidden sm:inline opacity-25">|</span>
             <button
               type="button"
               onClick={triggerMorph}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#F59E0B]/35 bg-[#F59E0B]/10 px-2.5 py-1 text-[10px] font-medium text-[#F59E0B] transition-colors hover:bg-[#F59E0B] hover:text-[#050507]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 text-[10px] font-medium text-accent transition-colors hover:bg-accent hover:text-accent-contrast"
             >
               <Sparkles className="h-3 w-3" />
               <span>[ CLICK CANVAS OR HERE TO MORPH ]</span>
@@ -213,7 +214,7 @@ export function Hero() {
       </div>
 
       {/* Bottom Edge-to-Edge Infinite Tech Stack Marquee */}
-      <div className="relative z-10 w-full border-y border-white/[0.06] bg-[#0D0D12]/45 py-3.5 backdrop-blur-xs">
+      <div className="relative z-10 w-full border-y border-border bg-surface/60 py-3.5 backdrop-blur-xs">
         <div
           className="overflow-hidden"
           style={{
@@ -244,7 +245,7 @@ export function Hero() {
                     className="inline-flex items-center font-mono text-xs tracking-widest text-muted"
                   >
                     <span className="px-4">{tech}</span>
-                    <span className="text-[#F59E0B]">•</span>
+                    <span className="text-accent">•</span>
                   </span>
                 ))}
               </div>

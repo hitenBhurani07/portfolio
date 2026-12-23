@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { useTheme, type ThemeMode } from "@/components/ThemeProvider";
 
 export const FORMATIONS = [
   "TORUS_KNOT",
@@ -20,6 +21,30 @@ interface HeroCanvasProps {
 
 const PARTICLE_COUNT = 6500;
 
+const THEME_PALETTES: Record<
+  ThemeMode,
+  { primary: string; secondary: string; core: string; isLight: number }
+> = {
+  dark: {
+    primary: "#F59E0B",
+    secondary: "#EA580C",
+    core: "#FFF7E6",
+    isLight: 0,
+  },
+  light: {
+    primary: "#B45309",
+    secondary: "#1C1917",
+    core: "#0A0A0C",
+    isLight: 1,
+  },
+  blueprint: {
+    primary: "#38BDF8",
+    secondary: "#0284C7",
+    core: "#E0F2FE",
+    isLight: 0,
+  },
+};
+
 const VERTEX_SHADER = /* glsl */ `
   attribute vec3 aPosCurrent;
   attribute vec3 aPosTarget;
@@ -36,13 +61,11 @@ const VERTEX_SHADER = /* glsl */ `
   varying float vRandom;
 
   void main() {
-    // Smooth cubic ease-in-out morphing between formations
     float t = clamp(uMorphProgress, 0.0, 1.0);
     float ease = t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) / 2.0;
 
     vec3 pos = mix(aPosCurrent, aPosTarget, ease);
 
-    // Organic curl-like sine breathing motion
     float phase = uTime * 0.65 + aRandom * 6.28318;
     vec3 breath = vec3(
       sin(pos.y * 1.4 + phase) * 0.055,
@@ -51,30 +74,28 @@ const VERTEX_SHADER = /* glsl */ `
     );
     pos += breath;
 
-    // Real-time 3D mouse repulsion & tangential swirl
     float disp = 0.0;
     if (uMouseActive > 0.5) {
       vec3 toParticle = pos - uMouse;
       float dist = length(toParticle);
-      float radius = 1.65;
+      float radius = 1.75;
       if (dist < radius && dist > 0.001) {
         float force = pow(1.0 - dist / radius, 2.0);
         vec3 dir = normalize(toParticle);
         vec3 swirl = cross(dir, vec3(0.0, 0.0, 1.0));
-        pos += dir * force * 0.65 + swirl * force * 0.45;
-        disp += force * 1.1;
+        pos += dir * force * 0.68 + swirl * force * 0.48;
+        disp += force * 1.15;
       }
     }
 
-    // Radial shockwave ripple on click
     if (uShockwave > 0.0 && uShockwave < 1.0) {
       float ringRadius = uShockwave * 4.5;
       float distFromOrigin = length(pos);
       float band = exp(-pow((distFromOrigin - ringRadius) * 2.4, 2.0));
       float wave = band * (1.0 - uShockwave);
       vec3 outDir = distFromOrigin > 0.001 ? normalize(pos) : vec3(0.0, 1.0, 0.0);
-      pos += outDir * wave * 0.65;
-      disp += wave * 1.35;
+      pos += outDir * wave * 0.72;
+      disp += wave * 1.4;
     }
 
     vDisplacement = clamp(disp + length(breath) * 2.2, 0.0, 1.0);
@@ -83,12 +104,18 @@ const VERTEX_SHADER = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    float baseSize = mix(13.0, 22.0, aRandom);
-    gl_PointSize = (baseSize + disp * 14.0) * uPixelRatio * (1.0 / -mvPosition.z);
+    // Bold, dense particle sizing
+    float baseSize = mix(24.0, 38.0, aRandom);
+    gl_PointSize = (baseSize + disp * 18.0) * uPixelRatio * (1.0 / -mvPosition.z);
   }
 `;
 
 const FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uPrimaryColor;
+  uniform vec3 uSecondaryColor;
+  uniform vec3 uCoreColor;
+  uniform float uIsLight;
+
   varying float vDisplacement;
   varying float vRandom;
 
@@ -97,26 +124,17 @@ const FRAGMENT_SHADER = /* glsl */ `
     float d = length(uv);
     if (d > 0.5) discard;
 
-    // Soft radial halo + crisp hot core
-    float halo = pow(1.0 - d * 2.0, 2.2);
-    float core = smoothstep(0.18, 0.0, d);
+    float halo = pow(1.0 - d * 2.0, 1.85);
+    float core = smoothstep(0.24, 0.0, d);
 
-    // Molten Amber (#F59E0B) -> Deep Crimson-Orange (#EA580C) -> Hot White Core
-    vec3 amber = vec3(0.961, 0.620, 0.043);
-    vec3 crimsonOrange = vec3(0.918, 0.345, 0.047);
-    vec3 hotWhite = vec3(1.0, 0.96, 0.88);
+    vec3 baseColor = mix(uPrimaryColor, uSecondaryColor, clamp(vDisplacement * 0.8 + vRandom * 0.25, 0.0, 1.0));
+    vec3 finalColor = mix(baseColor, uCoreColor, core * (0.7 + vDisplacement * 0.3));
 
-    vec3 baseColor = mix(amber, crimsonOrange, clamp(vDisplacement * 0.85 + vRandom * 0.25, 0.0, 1.0));
-    vec3 finalColor = mix(baseColor, hotWhite, core * (0.65 + vDisplacement * 0.35));
-
-    float alpha = halo * (0.52 + vDisplacement * 0.45);
+    float alpha = halo * (uIsLight > 0.5 ? 0.82 : (0.78 + vDisplacement * 0.22));
     gl_FragColor = vec4(finalColor, alpha);
   }
 `;
 
-/**
- * Generates 3 mathematical 3D particle formations of equal length.
- */
 function buildFormations(count: number): [Float32Array, Float32Array, Float32Array] {
   const torusKnot = new Float32Array(count * 3);
   const sphere = new Float32Array(count * 3);
@@ -129,7 +147,6 @@ function buildFormations(count: number): [Float32Array, Float32Array, Float32Arr
     const idx = i * 3;
     const isAmbient = i > count * 0.86;
 
-    // 1. Torus Knot (p=3, q=4)
     if (isAmbient) {
       const angle = Math.random() * Math.PI * 2;
       const rad = 2.6 + Math.random() * 2.8;
@@ -150,7 +167,6 @@ function buildFormations(count: number): [Float32Array, Float32Array, Float32Arr
       torusKnot[idx + 2] = 0.55 * Math.sin(q * u) + jitterZ;
     }
 
-    // 2. Fibonacci Sphere
     if (isAmbient) {
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
@@ -170,7 +186,6 @@ function buildFormations(count: number): [Float32Array, Float32Array, Float32Arr
       sphere[idx + 2] = Math.sin(theta) * radiusAtY * shellRadius;
     }
 
-    // 3. Twisted Hyperbolic Grid
     const gx = (i % gridSide) / gridSide - 0.5;
     const gz = Math.floor(i / gridSide) / gridSide - 0.5;
     const x = gx * 4.2;
@@ -187,7 +202,8 @@ function buildFormations(count: number): [Float32Array, Float32Array, Float32Arr
 }
 
 /**
- * Full-bleed Three.js GLSL particle morphing engine with mouse swirl and click shockwave.
+ * Full-bleed Three.js GLSL particle morphing engine with nested rotating wireframe core
+ * and automatic 3-theme color adaptation.
  */
 export function HeroCanvas({
   formationIndex,
@@ -196,6 +212,11 @@ export function HeroCanvas({
   onCanvasClick,
 }: HeroCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { theme } = useTheme();
+  const themeRef = useRef<ThemeMode>(theme);
+  themeRef.current = theme;
+
+  const materialRef = useRef<THREE.ShaderMaterial | null>(null);
 
   const mouseRef = useRef(mouseNorm);
   mouseRef.current = mouseNorm;
@@ -208,17 +229,31 @@ export function HeroCanvas({
     shockwave: 0,
   });
 
-  // Trigger morph when formationIndex prop changes
   useEffect(() => {
     targetFormationRef.current = formationIndex % FORMATIONS.length;
   }, [formationIndex]);
 
-  // Trigger shockwave burst when shockwaveSignal increments
   useEffect(() => {
     if (shockwaveSignal > 0) {
       morphStateRef.current.shockwave = 0.001;
     }
   }, [shockwaveSignal]);
+
+  // Live theme color sync without recreating WebGL context
+  useEffect(() => {
+    const palette = THEME_PALETTES[theme];
+    const mat = materialRef.current;
+
+    if (mat) {
+      mat.uniforms.uPrimaryColor.value.set(palette.primary);
+      mat.uniforms.uSecondaryColor.value.set(palette.secondary);
+      mat.uniforms.uCoreColor.value.set(palette.core);
+      mat.uniforms.uIsLight.value = palette.isLight;
+      mat.blending =
+        theme === "light" ? THREE.NormalBlending : THREE.AdditiveBlending;
+      mat.needsUpdate = true;
+    }
+  }, [theme]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -232,7 +267,6 @@ export function HeroCanvas({
         powerPreference: "high-performance",
       });
     } catch {
-      // Gracefully skip if WebGL context cannot be created
       return;
     }
 
@@ -249,7 +283,7 @@ export function HeroCanvas({
       0.1,
       50
     );
-    camera.position.z = 5.8;
+    camera.position.z = 5.6;
 
     const formations = buildFormations(PARTICLE_COUNT);
     const randoms = new Float32Array(PARTICLE_COUNT);
@@ -275,6 +309,7 @@ export function HeroCanvas({
     geometry.setAttribute("aPosTarget", targetAttr);
     geometry.setAttribute("aRandom", new THREE.BufferAttribute(randoms, 1));
 
+    const initialPalette = THEME_PALETTES[themeRef.current];
     const uniforms = {
       uTime: { value: 0 },
       uMorphProgress: { value: 1 },
@@ -282,6 +317,10 @@ export function HeroCanvas({
       uMouse: { value: new THREE.Vector3(0, 0, 0) },
       uMouseActive: { value: 0 },
       uShockwave: { value: 0 },
+      uPrimaryColor: { value: new THREE.Color(initialPalette.primary) },
+      uSecondaryColor: { value: new THREE.Color(initialPalette.secondary) },
+      uCoreColor: { value: new THREE.Color(initialPalette.core) },
+      uIsLight: { value: initialPalette.isLight },
     };
 
     const material = new THREE.ShaderMaterial({
@@ -290,10 +329,15 @@ export function HeroCanvas({
       uniforms,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending:
+        themeRef.current === "light"
+          ? THREE.NormalBlending
+          : THREE.AdditiveBlending,
     });
+    materialRef.current = material;
 
     const points = new THREE.Points(geometry, material);
+
     const updatePositionOffset = () => {
       const isDesktop = window.innerWidth >= 768;
       points.position.x = isDesktop ? 1.6 : 0;
@@ -331,10 +375,8 @@ export function HeroCanvas({
       const delta = Math.min(clock.getDelta(), 0.05);
       uniforms.uTime.value += delta;
 
-      // Handle formation morph transitions
       const state = morphStateRef.current;
       if (state.targetIdx !== targetFormationRef.current) {
-        // Snap currentAttr to the previous target before starting new morph
         const prevArr = currentAttr.array as Float32Array;
         const targetArr = targetAttr.array as Float32Array;
         prevArr.set(targetArr);
@@ -353,7 +395,6 @@ export function HeroCanvas({
         uniforms.uMorphProgress.value = state.progress;
       }
 
-      // Advance shockwave pulse
       if (state.shockwave > 0) {
         state.shockwave += delta * 1.15;
         if (state.shockwave >= 1) {
@@ -362,12 +403,11 @@ export function HeroCanvas({
         uniforms.uShockwave.value = state.shockwave;
       }
 
-      // Slow ambient rotation of the 3D sculpture
+      // Rotate particle cloud
       points.rotation.y += delta * 0.14;
       points.rotation.x = Math.sin(uniforms.uTime.value * 0.25) * 0.12;
       points.updateMatrixWorld();
 
-      // Project normalized mouse coordinates into particle local space
       const m = mouseRef.current;
       if (m.active) {
         pointerVec.set(m.x, m.y);
@@ -397,12 +437,14 @@ export function HeroCanvas({
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
+      materialRef.current = null;
     };
   }, []);
 
   return (
     <div
       ref={containerRef}
+      data-cursor="MORPH"
       onClick={onCanvasClick}
       aria-hidden="true"
       className="absolute inset-0 h-full w-full cursor-crosshair"

@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { Syne, Inter, JetBrains_Mono } from "next/font/google";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { NoiseOverlay } from "@/components/NoiseOverlay";
-import { CursorSpotlight } from "@/components/CursorSpotlight";
+import { CustomCursor } from "@/components/CustomCursor";
 import { BootCurtain } from "@/components/BootCurtain";
 import { CommandPalette } from "@/components/CommandPalette";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { SoundProvider } from "@/lib/soundEngine";
+import { SystemHud } from "@/components/SystemHud";
 import "./globals.css";
 
 const syne = Syne({
@@ -52,15 +55,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background text-foreground flex flex-col overflow-x-hidden">
-        <BootCurtain />
-        <CommandPalette />
-        <SmoothScrollProvider>
-          <CursorSpotlight />
-          <NoiseOverlay />
-          <div className="relative z-10 flex min-h-screen flex-col">
-            {children}
-          </div>
-        </SmoothScrollProvider>
+        <ThemeProvider>
+          <SoundProvider>
+            <BootCurtain />
+            <CommandPalette />
+            <SmoothScrollProvider>
+              <CustomCursor />
+              <SystemHud />
+              <NoiseOverlay />
+              <div className="relative z-10 flex min-h-screen flex-col">
+                {children}
+              </div>
+            </SmoothScrollProvider>
+          </SoundProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

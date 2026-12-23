@@ -1,21 +1,51 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="dark"] {
   --background: #050507;
   --surface: #0D0D12;
-  --border: rgba(255, 255, 255, 0.08);
+  --surface-elevated: #09090D;
+  --border: rgba(255, 255, 255, 0.1);
   --foreground: #F4F4F5;
   --muted: #A1A1AA;
   --accent: #F59E0B;
+  --accent-contrast: #050507;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --background: #F4F3EF;
+  --surface: #FFFFFF;
+  --surface-elevated: #FAF9F6;
+  --border: rgba(10, 10, 12, 0.12);
+  --foreground: #0A0A0C;
+  --muted: #52525B;
+  --accent: #D97706;
+  --accent-contrast: #FFFFFF;
+  color-scheme: light;
+}
+
+[data-theme="blueprint"] {
+  --background: #041024;
+  --surface: #071A38;
+  --surface-elevated: #06152E;
+  --border: rgba(56, 189, 248, 0.35);
+  --foreground: #E0F2FE;
+  --muted: #7DD3FC;
+  --accent: #38BDF8;
+  --accent-contrast: #041024;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-border: var(--border);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
   --font-syne: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
@@ -28,10 +58,25 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  color-scheme: dark;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Blueprint X-Ray CAD global grid & dashed schematic outlines */
+[data-theme="blueprint"] body {
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.075) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-attachment: fixed;
+}
+
+[data-theme="blueprint"] .rounded-2xl,
+[data-theme="blueprint"] .rounded-3xl {
+  border-style: dashed !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
 }
 
 ::selection {
-  background-color: rgba(245, 158, 11, 0.25);
-  color: #F4F4F5;
+  background-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--foreground);
 }

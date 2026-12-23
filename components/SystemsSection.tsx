@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Magnet, RotateCcw, Zap } from "lucide-react";
+import { useTheme, type ThemeMode } from "@/components/ThemeProvider";
+import { useSound } from "@/lib/soundEngine";
 
 type DomainKey =
   | "Languages"
@@ -25,6 +27,7 @@ interface PhysicsBody extends TechNodeSpec {
   radius: number;
   pillWidth: number;
   pillHeight: number;
+  flash: number;
 }
 
 interface ShockwaveRing {
@@ -35,7 +38,6 @@ interface ShockwaveRing {
 }
 
 const TECH_SPECS: TechNodeSpec[] = [
-  // Languages (#F59E0B)
   {
     label: "Java",
     domain: "Languages",
@@ -66,8 +68,6 @@ const TECH_SPECS: TechNodeSpec[] = [
     color: "#F59E0B",
     appliedIn: "Document Risk Intelligence, FemCare",
   },
-
-  // Frontend & Mobile (#E4E4E7)
   {
     label: "Next.js",
     domain: "Frontend & Mobile",
@@ -98,8 +98,6 @@ const TECH_SPECS: TechNodeSpec[] = [
     color: "#E4E4E7",
     appliedIn: "Modern Android UI & Jetpack Compose",
   },
-
-  // Backend & Data (#10B981)
   {
     label: "Node.js",
     domain: "Backend & Data",
@@ -142,8 +140,6 @@ const TECH_SPECS: TechNodeSpec[] = [
     color: "#10B981",
     appliedIn: "FemCare Local-First Persistence",
   },
-
-  // AI & Infra (#FB923C)
   {
     label: "NLP / LLMs",
     domain: "AI & Infra",
@@ -164,6 +160,51 @@ const TECH_SPECS: TechNodeSpec[] = [
   },
 ];
 
+const CANVAS_THEMES: Record<
+  ThemeMode,
+  {
+    pillBg: string;
+    pillActiveBg: string;
+    pillBorder: string;
+    pillText: string;
+    pillActiveText: string;
+    accent: string;
+    flashColor: string;
+    shockwaveRgb: string;
+  }
+> = {
+  dark: {
+    pillBg: "#0D0D12",
+    pillActiveBg: "#181822",
+    pillBorder: "rgba(255, 255, 255, 0.2)",
+    pillText: "#F4F4F5",
+    pillActiveText: "#FFFFFF",
+    accent: "#F59E0B",
+    flashColor: "#FFFFFF",
+    shockwaveRgb: "245, 158, 11",
+  },
+  light: {
+    pillBg: "#FFFFFF",
+    pillActiveBg: "#FEF3C7",
+    pillBorder: "rgba(10, 10, 12, 0.22)",
+    pillText: "#0A0A0C",
+    pillActiveText: "#0A0A0C",
+    accent: "#D97706",
+    flashColor: "#D97706",
+    shockwaveRgb: "217, 119, 6",
+  },
+  blueprint: {
+    pillBg: "#071A38",
+    pillActiveBg: "#0B2954",
+    pillBorder: "rgba(56, 189, 248, 0.45)",
+    pillText: "#E0F2FE",
+    pillActiveText: "#FFFFFF",
+    accent: "#38BDF8",
+    flashColor: "#E0F2FE",
+    shockwaveRgb: "56, 189, 248",
+  },
+};
+
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -183,11 +224,20 @@ function drawRoundedRect(
 }
 
 /**
- * Interactive 2D Physics Playground for Technical Arsenal.
+ * Interactive 2D Physics Playground for Technical Arsenal with chunky pills,
+ * collision impact flashes, and 3-theme adaptation.
  */
 export function SystemsSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const { theme } = useTheme();
+  const themeRef = useRef<ThemeMode>(theme);
+  themeRef.current = theme;
+
+  const { playMorph, playCollision } = useSound();
+  const playCollisionRef = useRef(playCollision);
+  playCollisionRef.current = playCollision;
 
   const [gravityEnabled, setGravityEnabled] = useState(false);
   const gravityRef = useRef(false);
@@ -236,26 +286,28 @@ export function SystemsSection() {
       const cellH = height / (rows + 0.8);
 
       const pillWidth = Math.max(
-        isSmall ? 84 : 104,
-        spec.label.length * (isSmall ? 7.2 : 8.5) + (isSmall ? 30 : 40)
+        isSmall ? 96 : 120,
+        spec.label.length * (isSmall ? 7.8 : 9.2) + (isSmall ? 36 : 48)
       );
-      const pillHeight = isSmall ? 34 : 40;
-      const radius = pillWidth * 0.42;
+      const pillHeight = isSmall ? 40 : 48;
+      const radius = pillWidth * 0.44;
 
       return {
         ...spec,
         x: (col + 0.8) * cellW + (Math.random() - 0.5) * 28,
         y: (row + 0.9) * cellH + (Math.random() - 0.5) * 24,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: (Math.random() - 0.5) * 1.4,
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: (Math.random() - 0.5) * 1.6,
         radius,
         pillWidth,
         pillHeight,
+        flash: 0,
       };
     });
   }, []);
 
   const triggerShockwave = useCallback(() => {
+    playMorph();
     const { width, height } = boundsRef.current;
     const cx = width / 2;
     const cy = height / 2;
@@ -264,16 +316,17 @@ export function SystemsSection() {
       x: cx,
       y: cy,
       radius: 12,
-      alpha: 0.9,
+      alpha: 0.95,
     });
 
     bodiesRef.current.forEach((b) => {
       const dx = b.x - cx;
       const dy = b.y - cy;
       const dist = Math.hypot(dx, dy) || 1;
-      const impulse = Math.max(6, 18 - dist * 0.025);
+      const impulse = Math.max(7, 20 - dist * 0.025);
       b.vx += (dx / dist) * impulse;
       b.vy += (dy / dist) * impulse - (gravityRef.current ? 5 : 0);
+      b.flash = 0.85;
     });
   }, []);
 
@@ -323,18 +376,19 @@ export function SystemsSection() {
       const bodies = bodiesRef.current;
       const ptr = pointerRef.current;
       const hasGravity = gravityRef.current;
+      const palette = CANVAS_THEMES[themeRef.current];
 
       ctx.clearRect(0, 0, width, height);
 
-      // Smooth pointer velocity tracking
       ptr.vx = ptr.x - ptr.prevX;
       ptr.vy = ptr.y - ptr.prevY;
       ptr.prevX = ptr.x;
       ptr.prevY = ptr.y;
 
-      // 1. Update physics for each body
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i];
+        b.flash *= 0.86;
+        if (b.flash < 0.02) b.flash = 0;
 
         if (ptr.grabbedIndex === i) {
           b.x = ptr.x;
@@ -343,21 +397,19 @@ export function SystemsSection() {
           b.vy = ptr.vy * 0.85;
         } else {
           if (hasGravity) {
-            b.vy += 0.36;
+            b.vy += 0.38;
           } else {
-            // Subtle zero-G drift so nodes stay alive
-            b.vx += (Math.random() - 0.5) * 0.03;
-            b.vy += (Math.random() - 0.5) * 0.03;
+            b.vx += (Math.random() - 0.5) * 0.035;
+            b.vy += (Math.random() - 0.5) * 0.035;
           }
 
-          // Gentle magnetic repulsion when moving mouse without dragging
           if (ptr.active && ptr.grabbedIndex === null) {
             const dx = b.x - ptr.x;
             const dy = b.y - ptr.y;
             const dist = Math.hypot(dx, dy);
-            const wakeRadius = 115;
+            const wakeRadius = 125;
             if (dist < wakeRadius && dist > 1) {
-              const force = ((wakeRadius - dist) / wakeRadius) * 0.55;
+              const force = ((wakeRadius - dist) / wakeRadius) * 0.6;
               b.vx += (dx / dist) * force;
               b.vy += (dy / dist) * force;
             }
@@ -367,21 +419,19 @@ export function SystemsSection() {
           b.vx *= damping;
           b.vy *= damping;
 
-          // Clamp max speed
           const speed = Math.hypot(b.vx, b.vy);
-          if (speed > 22) {
-            b.vx = (b.vx / speed) * 22;
-            b.vy = (b.vy / speed) * 22;
+          if (speed > 24) {
+            b.vx = (b.vx / speed) * 24;
+            b.vy = (b.vy / speed) * 24;
           }
 
           b.x += b.vx;
           b.y += b.vy;
         }
 
-        // Elastic wall collisions
         const halfW = b.pillWidth / 2;
         const halfH = b.pillHeight / 2;
-        const restitution = hasGravity ? 0.62 : 0.82;
+        const restitution = hasGravity ? 0.65 : 0.84;
 
         if (b.x - halfW < 8) {
           b.x = 8 + halfW;
@@ -398,12 +448,12 @@ export function SystemsSection() {
           b.y = height - 8 - halfH;
           b.vy = -Math.abs(b.vy) * restitution;
           if (hasGravity) {
-            b.vx *= 0.94; // Floor friction
+            b.vx *= 0.94;
           }
         }
       }
 
-      // 2. Body-to-body elastic collision resolution
+      // Body-to-body elastic collision resolution + impact flash
       for (let i = 0; i < bodies.length; i++) {
         for (let j = i + 1; j < bodies.length; j++) {
           const a = bodies[i];
@@ -411,7 +461,7 @@ export function SystemsSection() {
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const dist = Math.hypot(dx, dy) || 0.01;
-          const minDist = (a.radius + b.radius) * 0.82;
+          const minDist = (a.radius + b.radius) * 0.84;
 
           if (dist < minDist) {
             const nx = dx / dist;
@@ -436,7 +486,7 @@ export function SystemsSection() {
             const velAlongNormal = rvx * nx + rvy * ny;
 
             if (velAlongNormal < 0) {
-              const e = 0.78;
+              const e = 0.8;
               const jImpulse = (-(1 + e) * velAlongNormal) / 2;
               const impulseX = jImpulse * nx;
               const impulseY = jImpulse * ny;
@@ -449,12 +499,21 @@ export function SystemsSection() {
                 b.vx += impulseX;
                 b.vy += impulseY;
               }
+
+              // Trigger collision impact flash & sound on meaningful impacts
+              if (Math.abs(velAlongNormal) > 1.4) {
+                a.flash = 1;
+                b.flash = 1;
+                playCollisionRef.current(
+                  Math.min(1, Math.abs(velAlongNormal) / 10)
+                );
+              }
             }
           }
         }
       }
 
-      // 3. Draw constellation lines between nearby bodies of the same domain
+      // Constellation lines between nearby bodies of same domain
       for (let i = 0; i < bodies.length; i++) {
         for (let j = i + 1; j < bodies.length; j++) {
           const a = bodies[i];
@@ -462,11 +521,14 @@ export function SystemsSection() {
           if (a.domain !== b.domain) continue;
 
           const dist = Math.hypot(b.x - a.x, b.y - a.y);
-          if (dist < 140) {
-            const alpha = (1 - dist / 140) * 0.28;
-            ctx.strokeStyle = a.color;
+          if (dist < 150) {
+            const alpha = (1 - dist / 150) * 0.32;
+            ctx.strokeStyle =
+              themeRef.current === "light" && a.color === "#E4E4E7"
+                ? "#52525B"
+                : a.color;
             ctx.globalAlpha = alpha;
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -476,7 +538,7 @@ export function SystemsSection() {
       }
       ctx.globalAlpha = 1;
 
-      // 4. Draw expanding shockwave rings
+      // Shockwave rings
       for (let i = shockwavesRef.current.length - 1; i >= 0; i--) {
         const ring = shockwavesRef.current[i];
         ring.radius += 14;
@@ -488,15 +550,15 @@ export function SystemsSection() {
         }
 
         ctx.save();
-        ctx.strokeStyle = `rgba(245, 158, 11, ${ring.alpha})`;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = `rgba(${palette.shockwaveRgb}, ${ring.alpha})`;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
 
-      // 5. Draw pill bodies
+      // Draw chunky pill bodies
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i];
         const isHighlighted =
@@ -506,32 +568,47 @@ export function SystemsSection() {
         const top = b.y - b.pillHeight / 2;
 
         ctx.save();
-        if (isHighlighted) {
-          ctx.shadowColor = "rgba(245, 158, 11, 0.55)";
-          ctx.shadowBlur = 18;
+        if (isHighlighted || b.flash > 0.15) {
+          ctx.shadowColor = b.flash > 0.2 ? palette.flashColor : palette.accent;
+          ctx.shadowBlur = isHighlighted ? 20 : b.flash * 22;
         }
 
         drawRoundedRect(ctx, left, top, b.pillWidth, b.pillHeight, b.pillHeight / 2);
-        ctx.fillStyle = isHighlighted ? "#14141C" : "#0D0D12";
+        ctx.fillStyle = isHighlighted ? palette.pillActiveBg : palette.pillBg;
         ctx.fill();
 
-        ctx.lineWidth = isHighlighted ? 1.5 : 1;
-        ctx.strokeStyle = isHighlighted ? "#F59E0B" : "rgba(255,255,255,0.12)";
+        if (b.flash > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = b.flash * 0.22;
+          ctx.fillStyle = palette.flashColor;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle =
+          b.flash > 0.25
+            ? palette.flashColor
+            : isHighlighted
+              ? palette.accent
+              : palette.pillBorder;
         ctx.stroke();
         ctx.restore();
 
-        // Domain color dot
+        const dotColor =
+          themeRef.current === "light" && b.color === "#E4E4E7"
+            ? "#52525B"
+            : b.color;
         ctx.beginPath();
-        ctx.arc(left + 15, b.y, 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = b.color;
+        ctx.arc(left + 17, b.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = dotColor;
         ctx.fill();
 
-        // Label
-        ctx.font = "500 12px var(--font-mono), ui-monospace, monospace";
-        ctx.fillStyle = isHighlighted ? "#FFFFFF" : "#E4E4E7";
+        ctx.font = "600 13px var(--font-mono), ui-monospace, monospace";
+        ctx.fillStyle = isHighlighted ? palette.pillActiveText : palette.pillText;
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        ctx.fillText(b.label, left + 25, b.y + 0.5);
+        ctx.fillText(b.label, left + 29, b.y + 0.5);
       }
     };
 
@@ -642,11 +719,11 @@ export function SystemsSection() {
         className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end"
       >
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-[#F59E0B]">
+          <p className="font-mono text-xs uppercase tracking-widest text-accent">
             02 // CAPABILITIES
           </p>
           <h2 className="mt-3 font-syne text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-            Technical Arsenal<span className="text-[#F59E0B]">.</span>
+            Technical Arsenal<span className="text-accent">.</span>
           </h2>
         </div>
 
@@ -657,7 +734,7 @@ export function SystemsSection() {
             Languages
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#E4E4E7]" />
+            <span className="h-2 w-2 rounded-full bg-zinc-400" />
             Frontend &amp; Mobile
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -677,7 +754,7 @@ export function SystemsSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="overflow-hidden rounded-3xl border border-white/10 bg-[#07070A] shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
+        className="overflow-hidden rounded-3xl border border-border bg-surface-elevated shadow-2xl"
       >
         <div
           ref={containerRef}
@@ -689,7 +766,7 @@ export function SystemsSection() {
             className="pointer-events-none absolute inset-0 opacity-25"
             style={{
               backgroundImage:
-                "radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px)",
+                "radial-gradient(color-mix(in srgb, var(--foreground) 18%, transparent) 1px, transparent 1px)",
               backgroundSize: "24px 24px",
             }}
           />
@@ -701,8 +778,8 @@ export function SystemsSection() {
               onClick={() => setGravityEnabled((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[11px] backdrop-blur-md transition-colors ${
                 gravityEnabled
-                  ? "border-[#F59E0B] bg-[#F59E0B] font-semibold text-[#050507]"
-                  : "border-white/15 bg-[#0D0D12]/80 text-foreground hover:border-[#F59E0B]/60"
+                  ? "border-accent bg-accent font-semibold text-accent-contrast"
+                  : "border-border bg-surface/85 text-foreground hover:border-accent"
               }`}
             >
               <Magnet className="h-3.5 w-3.5" />
@@ -712,16 +789,16 @@ export function SystemsSection() {
             <button
               type="button"
               onClick={triggerShockwave}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D0D12]/80 px-3.5 py-1.5 font-mono text-[11px] text-foreground backdrop-blur-md transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/85 px-3.5 py-1.5 font-mono text-[11px] text-foreground backdrop-blur-md transition-colors hover:border-accent hover:text-accent"
             >
-              <Zap className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <Zap className="h-3.5 w-3.5 text-accent" />
               <span>SHOCKWAVE</span>
             </button>
 
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D0D12]/80 px-3.5 py-1.5 font-mono text-[11px] text-muted backdrop-blur-md transition-colors hover:border-white/30 hover:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/85 px-3.5 py-1.5 font-mono text-[11px] text-muted backdrop-blur-md transition-colors hover:border-accent hover:text-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>RESET</span>
@@ -730,32 +807,32 @@ export function SystemsSection() {
 
           <canvas
             ref={canvasRef}
+            data-cursor="DRAG"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onPointerLeave={handlePointerLeave}
             style={{ cursor: cursorStyle, touchAction: "none" }}
-            className="relative z-10 h-full w-full block"
+            className="relative z-10 block h-full w-full"
           />
         </div>
 
         {/* Bottom Live Telemetry Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#09090D] px-6 py-3.5 font-mono text-xs text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-6 py-3.5 font-mono text-xs text-muted">
           {activeNode ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="text-foreground">
-                <span className="text-[#F59E0B]">ACTIVE_NODE:</span>{" "}
+                <span className="text-accent">ACTIVE_NODE:</span>{" "}
                 {activeNode.label}
               </span>
-              <span className="hidden sm:inline text-white/15">|</span>
+              <span className="hidden sm:inline opacity-25">|</span>
               <span>
-                <span className="text-[#F59E0B]">DOMAIN:</span>{" "}
-                {activeNode.domain}
+                <span className="text-accent">DOMAIN:</span> {activeNode.domain}
               </span>
-              <span className="hidden sm:inline text-white/15">|</span>
+              <span className="hidden sm:inline opacity-25">|</span>
               <span>
-                <span className="text-[#F59E0B]">APPLIED IN:</span>{" "}
+                <span className="text-accent">APPLIED IN:</span>{" "}
                 {activeNode.appliedIn}
               </span>
             </div>
@@ -765,7 +842,7 @@ export function SystemsSection() {
             </span>
           )}
 
-          <span className="text-[11px] text-white/35">20 BODIES • 60FPS</span>
+          <span className="text-[11px] opacity-60">20 BODIES • 60FPS</span>
         </div>
       </motion.div>
     </section>

@@ -26,7 +26,7 @@ function renderStyledRow(text: string, highlightAccents: boolean) {
           <span key={`${dupIdx}-${wordIdx}`} className="inline-flex items-center">
             <span
               className={
-                isAccent ? "text-[#F59E0B]" : undefined
+                isAccent ? "text-accent" : undefined
               }
               style={
                 isAccent
@@ -37,7 +37,7 @@ function renderStyledRow(text: string, highlightAccents: boolean) {
               {word}
             </span>
             <span
-              className="mx-6 text-[#F59E0B]/70"
+              className="mx-6 text-accent/70"
               style={highlightAccents ? { WebkitTextStroke: "0px" } : undefined}
             >
               •
@@ -72,24 +72,24 @@ export function KineticDivider({ topText, bottomText }: KineticDividerProps) {
   return (
     <div
       ref={containerRef}
-      className="relative z-10 w-full overflow-hidden border-y border-white/[0.06] bg-[#07070A]/60 py-10 md:py-14"
+      className="relative z-10 w-full overflow-hidden border-y border-border bg-surface/50 py-10 md:py-14"
     >
       <div className="flex flex-col gap-3 md:gap-5">
-        {/* Top Row: Scrubs LEFT (hollow stroke + Molten Amber accents) */}
+        {/* Top Row: Scrubs LEFT (hollow stroke + Accent words) */}
         <motion.div
           style={{
             x: topX,
-            WebkitTextStroke: "1px rgba(255, 255, 255, 0.18)",
+            WebkitTextStroke: "1px color-mix(in srgb, var(--foreground) 22%, transparent)",
           }}
           className="flex w-max select-none whitespace-nowrap font-syne text-6xl font-extrabold uppercase leading-none tracking-tighter text-transparent sm:text-8xl lg:text-[7.5rem]"
         >
           {renderStyledRow(topText, true)}
         </motion.div>
 
-        {/* Bottom Row: Scrubs RIGHT (subtle white fill) */}
+        {/* Bottom Row: Scrubs RIGHT (subtle foreground fill) */}
         <motion.div
           style={{ x: bottomX }}
-          className="flex w-max select-none whitespace-nowrap font-syne text-6xl font-extrabold uppercase leading-none tracking-tighter text-white/10 sm:text-8xl lg:text-[7.5rem]"
+          className="flex w-max select-none whitespace-nowrap font-syne text-6xl font-extrabold uppercase leading-none tracking-tighter text-foreground/10 sm:text-8xl lg:text-[7.5rem]"
         >
           {renderStyledRow(bottomText, false)}
         </motion.div>

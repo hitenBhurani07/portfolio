@@ -21,7 +21,7 @@ const FOOTER_LINKS = [
  */
 export function Footer() {
   return (
-    <footer className="relative z-10 border-t border-white/[0.08] bg-[#050507]">
+    <footer className="relative z-10 border-t border-border bg-background">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row sm:px-10 lg:px-12">
         <p className="font-mono text-xs text-muted">
           &copy; 2026 Hiten Bhurani. Engineered in Mumbai.

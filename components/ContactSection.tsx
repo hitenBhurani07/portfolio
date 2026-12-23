@@ -89,12 +89,12 @@ export function ContactSection() {
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
-        <p className="font-mono text-xs uppercase tracking-widest text-[#F59E0B]">
+        <p className="font-mono text-xs uppercase tracking-widest text-accent">
           04 // INITIATE CONTACT
         </p>
         <h2 className="mt-3 font-syne text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
           Let&apos;s build something that matters
-          <span className="text-[#F59E0B]">.</span>
+          <span className="text-accent">.</span>
         </h2>
       </motion.div>
 
@@ -104,12 +104,12 @@ export function ContactSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#07070A] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.65)] md:p-10"
+        className="relative overflow-hidden rounded-3xl border border-border bg-surface-elevated p-6 shadow-2xl md:p-10"
       >
-        {/* Subtle Background Radial Amber Glow */}
+        {/* Subtle Background Radial Accent Glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-[#F59E0B]/10 blur-[120px]"
+          className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-accent/10 blur-[120px]"
         />
 
         <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -117,6 +117,7 @@ export function ContactSection() {
           <div className="flex flex-col gap-4 lg:col-span-5">
             {/* 1. Email Card */}
             <div
+              data-cursor="COPY"
               role="button"
               tabIndex={0}
               onClick={handleCopyEmail}
@@ -126,7 +127,7 @@ export function ContactSection() {
                   handleCopyEmail();
                 }
               }}
-              className="group relative cursor-pointer rounded-2xl border border-white/10 bg-[#0D0D12] p-5 transition-all duration-200 hover:border-[#F59E0B]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]/60"
+              className="group relative cursor-pointer rounded-2xl border border-border bg-surface p-5 transition-all duration-200 hover:border-accent/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -178,9 +179,9 @@ export function ContactSection() {
             </div>
 
             {/* 2. WhatsApp & Direct Call Card */}
-            <div className="rounded-2xl border border-white/10 bg-[#0D0D12] p-5 transition-all duration-200 hover:border-[#F59E0B]/50">
+            <div className="rounded-2xl border border-border bg-surface p-5 transition-all duration-200 hover:border-accent/60">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-[#F59E0B]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background/60 text-accent">
                   <Phone className="h-4 w-4" />
                 </span>
                 <div>
@@ -219,10 +220,10 @@ export function ContactSection() {
               href="https://www.linkedin.com/in/hitenbhurani/"
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center justify-between rounded-2xl border border-white/10 bg-[#0D0D12] p-5 transition-all duration-200 hover:border-[#F59E0B]/50"
+              className="group flex items-center justify-between rounded-2xl border border-border bg-surface p-5 transition-all duration-200 hover:border-accent/60"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] font-mono text-xs font-semibold text-[#F59E0B]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background/60 font-mono text-xs font-semibold text-accent">
                   in
                 </span>
                 <div>
@@ -238,18 +239,18 @@ export function ContactSection() {
               <ArrowRight className="h-4 w-4 text-muted transition-transform duration-200 group-hover:translate-x-1.5 group-hover:text-[#F59E0B]" />
             </a>
 
-            {/* 4. Resume High-Contrast Amber Card */}
+            {/* 4. Resume High-Contrast Accent Card */}
             <button
               type="button"
               onClick={() => setResumeModalOpen(true)}
-              className="group flex w-full items-center justify-between rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-5 text-left transition-all duration-200 hover:border-[#F59E0B] hover:bg-[#F59E0B]/15"
+              className="group flex w-full items-center justify-between rounded-2xl border border-accent/45 bg-accent/10 p-5 text-left transition-all duration-200 hover:border-accent hover:bg-accent/15"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F59E0B] text-[#050507]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-contrast">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-[#F59E0B]">
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-accent">
                     Curriculum Vitae
                   </p>
                   <p className="mt-0.5 font-syne text-base font-bold text-foreground">
@@ -258,18 +259,18 @@ export function ContactSection() {
                 </div>
               </div>
 
-              <ArrowUpRight className="h-4 w-4 text-[#F59E0B] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="h-4 w-4 text-accent transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </div>
 
           {/* Right Column: Zero-Backend Direct Dispatch Terminal */}
           <div className="lg:col-span-7">
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#09090D] p-6 md:p-8">
-              <div className="mb-5 flex items-center justify-between border-b border-white/[0.06] pb-3.5">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-6 md:p-8">
+              <div className="mb-5 flex items-center justify-between border-b border-border pb-3.5">
                 <span className="font-mono text-xs uppercase tracking-widest text-muted">
                   &gt;_ message_terminal.tx
                 </span>
-                <span className="font-mono text-[11px] text-[#F59E0B]">
+                <span className="font-mono text-[11px] text-accent">
                   {dispatchReady ? "DISPATCH // READY" : "ZERO-BACKEND // DIRECT"}
                 </span>
               </div>
@@ -307,7 +308,7 @@ export function ContactSection() {
                               }))
                             }
                             placeholder="Ada Lovelace"
-                            className="w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
+                            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-accent focus:outline-none"
                           />
                         </div>
 
@@ -331,7 +332,7 @@ export function ContactSection() {
                               }))
                             }
                             placeholder="ada@company.com"
-                            className="w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
+                            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-accent focus:outline-none"
                           />
                         </div>
                       </div>
@@ -356,7 +357,7 @@ export function ContactSection() {
                             }))
                           }
                           placeholder="2027 SWE Role / AI Systems Collaboration"
-                          className="w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
+                          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-accent focus:outline-none"
                         />
                       </div>
 
@@ -380,7 +381,7 @@ export function ContactSection() {
                             }))
                           }
                           placeholder="Tell me about the team, problem, or system you're building..."
-                          className="w-full resize-none rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
+                          className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-accent focus:outline-none"
                         />
                       </div>
                     </div>
@@ -389,7 +390,7 @@ export function ContactSection() {
                       <MagneticButton>
                         <button
                           type="submit"
-                          className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#F59E0B] px-6 py-3.5 text-sm font-semibold text-[#050507] shadow-[0_0_25px_rgba(245,158,11,0.28)] transition-all duration-200 hover:bg-[#fbbf24] hover:shadow-[0_0_35px_rgba(245,158,11,0.45)]"
+                          className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-accent-contrast shadow-[0_0_25px_color-mix(in_srgb,var(--accent)_30%,transparent)] transition-all duration-200 hover:opacity-95"
                         >
                           <span>Transmit Message</span>
                           <Send className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />

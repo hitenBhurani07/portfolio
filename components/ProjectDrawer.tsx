@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, ArrowUpRight, GitBranch, CheckCircle2 } from "lucide-react";
 import type { Project } from "@/data/projects";
@@ -11,9 +12,16 @@ interface ProjectDrawerProps {
 }
 
 /**
- * Animated slide-over architecture drawer with ESC handling and body scroll lock.
+ * Theme-aware animated slide-over architecture drawer portaled to document.body
+ * so it sits cleanly above the floating Navbar.
  */
 export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (!project) return;
 
@@ -33,11 +41,13 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
     };
   }, [project, onClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {project && (
         <div
-          className="fixed inset-0 z-50 flex justify-end"
+          className="fixed inset-0 z-[100] flex justify-end"
           role="dialog"
           aria-modal="true"
           aria-labelledby="drawer-project-title"
@@ -49,7 +59,7 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
           />
 
           {/* Slide-over panel */}
@@ -58,12 +68,12 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-white/10 bg-[#08080C] shadow-2xl"
+            className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-border bg-surface shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-6 py-5 sm:px-8">
+            <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5 sm:px-8">
               <div>
-                <span className="inline-block rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-widest text-[#F59E0B]">
+                <span className="inline-block rounded-full border border-accent/35 bg-accent/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-widest text-accent">
                   {project.badge}
                 </span>
                 <h2
@@ -81,22 +91,22 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close project drawer"
-                className="shrink-0 rounded-full border border-white/10 bg-white/5 p-2 text-muted transition-colors hover:border-[#F59E0B]/50 hover:text-foreground"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:border-accent hover:text-accent"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8 space-y-8">
+            <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6 sm:px-8">
               {/* Interactive System Architecture Flow */}
               <section>
-                <div className="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#F59E0B]">
+                <div className="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-accent">
                   <GitBranch className="h-3.5 w-3.5" />
                   <span>System Architecture Flow</span>
                 </div>
 
-                <div className="rounded-2xl border border-white/[0.08] bg-[#0D0D12] p-5">
+                <div className="rounded-2xl border border-border bg-surface-elevated p-5">
                   <div className="flex flex-col">
                     {project.architectureNodes.map((node, index) => {
                       const isLast =
@@ -113,19 +123,19 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
                           }}
                           className="flex flex-col"
                         >
-                          <div className="group flex items-center gap-3.5 rounded-xl border border-white/[0.08] bg-[#050507] px-4 py-3 transition-colors hover:border-[#F59E0B]/40">
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#F59E0B]/30 bg-[#F59E0B]/10 font-mono text-[11px] font-medium text-[#F59E0B]">
+                          <div className="flex items-center gap-3.5 rounded-xl border border-border bg-background px-4 py-3 transition-colors hover:border-accent">
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-accent/35 bg-accent/10 font-mono text-[11px] font-semibold text-accent">
                               0{index + 1}
                             </span>
-                            <span className="font-mono text-xs sm:text-sm text-foreground">
+                            <span className="font-mono text-xs text-foreground sm:text-sm">
                               {node}
                             </span>
                           </div>
 
                           {!isLast && (
                             <div className="ml-7 flex h-6 items-center">
-                              <div className="relative h-full w-px bg-gradient-to-b from-[#F59E0B]/70 via-[#F59E0B]/30 to-[#F59E0B]/70">
-                                <span className="absolute -bottom-1 -left-[3px] h-1.5 w-1.5 rounded-full bg-[#F59E0B] shadow-[0_0_8px_#F59E0B]" />
+                              <div className="relative h-full w-px bg-accent/45">
+                                <span className="absolute -bottom-1 -left-[3px] h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
                               </div>
                             </div>
                           )}
@@ -155,9 +165,9 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
                   {project.keyDecisions.map((decision) => (
                     <li
                       key={decision}
-                      className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-[#0D0D12]/70 p-3.5 text-sm leading-relaxed text-muted"
+                      className="flex items-start gap-3 rounded-xl border border-border bg-surface-elevated p-3.5 text-sm leading-relaxed text-muted"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                       <span>{decision}</span>
                     </li>
                   ))}
@@ -173,7 +183,7 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
                   {project.stack.map((item) => (
                     <span
                       key={item}
-                      className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-foreground"
+                      className="rounded-md border border-border bg-surface-elevated px-3 py-1.5 font-mono text-xs text-foreground"
                     >
                       {item}
                     </span>
@@ -183,12 +193,12 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
             </div>
 
             {/* Bottom Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#050507]/80 px-6 py-4 sm:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-elevated px-6 py-4 sm:px-8">
               <a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#F59E0B] px-5 py-2.5 text-xs font-semibold text-[#050507] transition-colors hover:bg-[#fbbf24]"
+                className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-xs font-semibold text-accent-contrast transition-all hover:opacity-90"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -206,7 +216,7 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-5 py-2.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
                 >
                   <span>Live Demo</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -216,6 +226,7 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
           </motion.aside>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

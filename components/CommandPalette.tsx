@@ -309,11 +309,11 @@ export function CommandPalette() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -10 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-white/15 bg-[#09090D]/95 shadow-[0_32px_96px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-surface/95 shadow-2xl backdrop-blur-xl"
           >
             {/* Search Input */}
-            <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
-              <Search className="h-4 w-4 shrink-0 text-[#F59E0B]" />
+            <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
+              <Search className="h-4 w-4 shrink-0 text-accent" />
               <input
                 ref={inputRef}
                 type="text"
@@ -326,7 +326,7 @@ export function CommandPalette() {
               <button
                 type="button"
                 onClick={closePalette}
-                className="rounded border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-muted hover:text-foreground"
+                className="rounded border border-border bg-background px-2 py-0.5 font-mono text-[10px] text-muted hover:text-foreground"
               >
                 ESC
               </button>
@@ -334,15 +334,15 @@ export function CommandPalette() {
 
             {/* Inline Copied / whoami Banners */}
             {(copiedNotice || showWhoami) && (
-              <div className="space-y-2 border-b border-white/10 bg-[#050507]/80 px-4 py-3">
+              <div className="space-y-2 border-b border-border bg-surface-elevated px-4 py-3">
                 {copiedNotice && (
-                  <div className="flex items-center gap-2 font-mono text-xs text-emerald-400">
+                  <div className="flex items-center gap-2 font-mono text-xs text-emerald-500">
                     <Check className="h-3.5 w-3.5 shrink-0" />
                     <span>Copied hitenbhurani07@gmail.com to clipboard.</span>
                   </div>
                 )}
                 {showWhoami && (
-                  <div className="flex items-start gap-2 font-mono text-xs leading-relaxed text-[#F59E0B]">
+                  <div className="flex items-start gap-2 font-mono text-xs leading-relaxed text-accent">
                     <Terminal className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>
                       Hiten Bhurani // Final-Year B.E. Computer Engg (VESIT
@@ -384,8 +384,8 @@ export function CommandPalette() {
                               onClick={() => void executeCommand(item)}
                               className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                                 isSelected
-                                  ? "bg-[#F59E0B]/15 text-foreground"
-                                  : "text-muted hover:bg-white/[0.04] hover:text-foreground"
+                                  ? "bg-accent/15 text-foreground"
+                                  : "text-muted hover:bg-surface-elevated hover:text-foreground"
                               }`}
                             >
                               <span className="flex items-center gap-2.5 text-sm">
@@ -393,7 +393,7 @@ export function CommandPalette() {
                                   <Copy
                                     className={`h-3.5 w-3.5 ${
                                       isSelected
-                                        ? "text-[#F59E0B]"
+                                        ? "text-accent"
                                         : "text-muted"
                                     }`}
                                   />
@@ -401,7 +401,7 @@ export function CommandPalette() {
                                   <Terminal
                                     className={`h-3.5 w-3.5 ${
                                       isSelected
-                                        ? "text-[#F59E0B]"
+                                        ? "text-accent"
                                         : "text-muted"
                                     }`}
                                   />
@@ -409,7 +409,7 @@ export function CommandPalette() {
                                   <ArrowUpRight
                                     className={`h-3.5 w-3.5 ${
                                       isSelected
-                                        ? "text-[#F59E0B]"
+                                        ? "text-accent"
                                         : "text-muted"
                                     }`}
                                   />
@@ -417,7 +417,7 @@ export function CommandPalette() {
                                   <ArrowRight
                                     className={`h-3.5 w-3.5 ${
                                       isSelected
-                                        ? "text-[#F59E0B]"
+                                        ? "text-accent"
                                         : "text-muted"
                                     }`}
                                   />
@@ -445,7 +445,7 @@ export function CommandPalette() {
             </div>
 
             {/* Footer Hints */}
-            <div className="flex items-center justify-between border-t border-white/[0.08] bg-[#050507]/60 px-4 py-2 font-mono text-[10px] text-muted/70">
+            <div className="flex items-center justify-between border-t border-border bg-surface-elevated px-4 py-2 font-mono text-[10px] text-muted/70">
               <span>↑↓ Navigate • ↵ Execute</span>
               <span>Cmd/Ctrl + K</span>
             </div>

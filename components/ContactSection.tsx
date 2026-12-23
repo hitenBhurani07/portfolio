@@ -145,9 +145,9 @@ export function ContactSection() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted transition-colors group-hover:text-[#F59E0B]">
+                  <span className="rounded-lg border border-border bg-background p-2 text-muted transition-all duration-200 group-hover:border-accent group-hover:text-accent">
                     {copied ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-emerald-500" />
                     ) : (
                       <Copy className="h-3.5 w-3.5" />
                     )}
@@ -156,7 +156,7 @@ export function ContactSection() {
                     href={`mailto:${CONTACT_EMAIL}`}
                     onClick={(e) => e.stopPropagation()}
                     aria-label="Open email client"
-                    className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted transition-colors hover:border-[#F59E0B]/50 hover:text-[#F59E0B]"
+                    className="rounded-lg border border-border bg-background p-2 text-muted transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-accent-contrast hover:shadow-[0_4px_14px_color-mix(in_srgb,var(--accent)_35%,transparent)]"
                   >
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
@@ -194,12 +194,12 @@ export function ContactSection() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2.5">
+              <div className="mt-4 flex flex-wrap gap-3">
                 <a
                   href="https://wa.me/918446165674"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2 font-mono text-xs text-foreground transition-colors hover:border-[#F59E0B]/60 hover:text-[#F59E0B]"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2.5 font-mono text-xs font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-accent-contrast hover:shadow-[0_6px_20px_color-mix(in_srgb,var(--accent)_30%,transparent)]"
                 >
                   <MessageSquare className="h-3.5 w-3.5" />
                   <span>WhatsApp</span>
@@ -207,7 +207,7 @@ export function ContactSection() {
                 </a>
                 <a
                   href="tel:+918446165674"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2 font-mono text-xs text-foreground transition-colors hover:border-[#F59E0B]/60 hover:text-[#F59E0B]"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2.5 font-mono text-xs font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-accent-contrast hover:shadow-[0_6px_20px_color-mix(in_srgb,var(--accent)_30%,transparent)]"
                 >
                   <Phone className="h-3.5 w-3.5" />
                   <span>Call</span>
@@ -236,7 +236,7 @@ export function ContactSection() {
                 </div>
               </div>
 
-              <ArrowRight className="h-4 w-4 text-muted transition-transform duration-200 group-hover:translate-x-1.5 group-hover:text-[#F59E0B]" />
+              <ArrowRight className="h-4 w-4 text-muted transition-transform duration-200 group-hover:translate-x-1.5 group-hover:text-accent" />
             </a>
 
             {/* 4. Resume High-Contrast Accent Card */}
@@ -417,11 +417,11 @@ export function ContactSection() {
                       </p>
 
                       {/* Brief Preview */}
-                      <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#050507] p-4 font-mono text-xs">
-                        <div className="text-[10px] uppercase tracking-widest text-[#F59E0B]">
+                      <div className="mt-4 rounded-xl border border-border bg-surface-elevated p-4 font-mono text-xs">
+                        <div className="text-[10px] uppercase tracking-widest text-accent">
                           SUBJECT PREVIEW
                         </div>
-                        <div className="mt-1 truncate text-foreground">
+                        <div className="mt-1 truncate font-medium text-foreground">
                           {formData.subject}
                         </div>
                         <div className="mt-1 text-[11px] text-muted">
@@ -431,12 +431,12 @@ export function ContactSection() {
 
                       {/* 3 Pre-filled Dispatch Buttons */}
                       <div className="mt-5 flex flex-col gap-3">
-                        {/* 1. Primary Amber Button: Send via Gmail */}
+                        {/* 1. Primary Accent Button: Send via Gmail */}
                         <a
                           href={gmailUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex w-full items-center justify-between rounded-xl bg-[#F59E0B] px-4 py-3.5 text-sm font-semibold text-[#050507] shadow-[0_0_25px_rgba(245,158,11,0.22)] transition-all hover:bg-[#fbbf24]"
+                          className="inline-flex w-full items-center justify-between rounded-xl bg-accent px-4 py-3.5 text-sm font-semibold text-accent-contrast shadow-[0_0_25px_color-mix(in_srgb,var(--accent)_28%,transparent)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95"
                         >
                           <span className="inline-flex items-center gap-2.5">
                             <Mail className="h-4 w-4" />
@@ -445,39 +445,39 @@ export function ContactSection() {
                           <ArrowUpRight className="h-4 w-4" />
                         </a>
 
-                        {/* 2. Secondary Glass Button: Open Default Mail App */}
+                        {/* 2. Secondary Surface Button: Open Default Mail App */}
                         <a
                           href={mailtoUrl}
-                          className="inline-flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/10"
+                          className="inline-flex w-full items-center justify-between rounded-xl border border-border bg-surface-elevated px-4 py-3.5 text-sm font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
                         >
                           <span className="inline-flex items-center gap-2.5">
-                            <Mail className="h-4 w-4 text-[#F59E0B]" />
+                            <Mail className="h-4 w-4 text-accent" />
                             <span>Open Default Mail App</span>
                           </span>
                           <ArrowUpRight className="h-4 w-4 text-muted" />
                         </a>
 
-                        {/* 3. Subtle Outline Button: Send via WhatsApp */}
+                        {/* 3. Outline Button: Send via WhatsApp */}
                         <a
                           href={whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex w-full items-center justify-between rounded-xl border border-white/10 bg-transparent px-4 py-3.5 text-sm font-medium text-muted transition-colors hover:border-[#F59E0B]/50 hover:text-foreground"
+                          className="inline-flex w-full items-center justify-between rounded-xl border border-border bg-background px-4 py-3.5 text-sm font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
                         >
                           <span className="inline-flex items-center gap-2.5">
-                            <MessageSquare className="h-4 w-4 text-[#F59E0B]" />
+                            <MessageSquare className="h-4 w-4 text-accent" />
                             <span>Send via WhatsApp</span>
                           </span>
-                          <ArrowUpRight className="h-4 w-4" />
+                          <ArrowUpRight className="h-4 w-4 text-muted" />
                         </a>
                       </div>
                     </div>
 
-                    <div className="mt-6 border-t border-white/[0.06] pt-4">
+                    <div className="mt-6 border-t border-border pt-4">
                       <button
                         type="button"
                         onClick={() => setDispatchReady(false)}
-                        className="inline-flex items-center gap-2 font-mono text-xs text-muted transition-colors hover:text-[#F59E0B]"
+                        className="inline-flex items-center gap-2 font-mono text-xs text-muted transition-colors hover:text-accent"
                       >
                         <ArrowLeft className="h-3.5 w-3.5" />
                         <span>Edit Message</span>

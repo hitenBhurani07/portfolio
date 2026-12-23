@@ -101,7 +101,7 @@ export function Hero() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="mb-6 font-mono text-xs uppercase tracking-widest text-accent sm:text-sm"
           >
-            HITEN BHURANI // SYSTEMS &amp; GRAPHICS ENGINEER
+            HITEN BHURANI // SOFTWARE DEVELOPER • FULL-STACK &amp; AI SYSTEMS
           </motion.p>
 
           {/* Headline with staggered word reveal */}

@@ -1,97 +1,637 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Cpu, Layers } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { Magnet, RotateCcw, Zap } from "lucide-react";
 
-type DomainId = "languages" | "frontend" | "backend" | "ai";
+type DomainKey =
+  | "Languages"
+  | "Frontend & Mobile"
+  | "Backend & Data"
+  | "AI & Infra";
 
-interface ConstellationDomain {
-  id: DomainId;
-  code: string;
+interface TechNodeSpec {
   label: string;
-  stack: string[];
+  domain: DomainKey;
+  color: string;
   appliedIn: string;
-  // Coordinates in 800x420 SVG space and percentage for HTML node overlay
-  svgX: number;
-  svgY: number;
-  posClass: string;
-  floatDelay: number;
 }
 
-const DOMAINS: ConstellationDomain[] = [
+interface PhysicsBody extends TechNodeSpec {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  pillWidth: number;
+  pillHeight: number;
+}
+
+interface ShockwaveRing {
+  x: number;
+  y: number;
+  radius: number;
+  alpha: number;
+}
+
+const TECH_SPECS: TechNodeSpec[] = [
+  // Languages (#F59E0B)
   {
-    id: "languages",
-    code: "MOD_01",
-    label: "LANGUAGES",
-    stack: ["Java", "Python", "TypeScript", "JavaScript", "SQL"],
-    appliedIn: "Document Risk Intelligence, FemCare, Business Analytics",
-    svgX: 152,
-    svgY: 92,
-    posClass: "left-[19%] top-[22%]",
-    floatDelay: 0,
+    label: "Java",
+    domain: "Languages",
+    color: "#F59E0B",
+    appliedIn: "FemCare (Android), Core DSA & Systems",
   },
   {
-    id: "frontend",
-    code: "MOD_02",
-    label: "FRONTEND & MOBILE",
-    stack: ["Next.js", "React", "Tailwind CSS", "Android SDK", "Kotlin"],
-    appliedIn: "Business Analytics Dashboard, FemCare, Portfolio",
-    svgX: 648,
-    svgY: 92,
-    posClass: "left-[81%] top-[22%]",
-    floatDelay: 0.4,
+    label: "Python",
+    domain: "Languages",
+    color: "#F59E0B",
+    appliedIn: "Document Risk Intelligence Platform",
   },
   {
-    id: "backend",
-    code: "MOD_03",
-    label: "BACKEND & DATA",
-    stack: [
-      "Node.js",
-      "Express.js",
-      "FastAPI",
-      "PostgreSQL",
-      "MongoDB",
-      "Firebase",
-      "Room SQLite",
-    ],
-    appliedIn:
-      "Document Risk Intelligence, Business Analytics Dashboard, FemCare",
-    svgX: 152,
-    svgY: 328,
-    posClass: "left-[19%] top-[78%]",
-    floatDelay: 0.8,
+    label: "TypeScript",
+    domain: "Languages",
+    color: "#F59E0B",
+    appliedIn: "Portfolio, Full-Stack Next.js Apps",
   },
   {
-    id: "ai",
-    code: "MOD_04",
-    label: "AI & INFRA",
-    stack: ["NLP / LLMs", "LangChain", "Docker", "Git & GitHub", "Vercel"],
-    appliedIn: "Document Risk Intelligence, Full-Stack CI/CD & Cloud",
-    svgX: 648,
-    svgY: 328,
-    posClass: "left-[81%] top-[78%]",
-    floatDelay: 1.2,
+    label: "JavaScript",
+    domain: "Languages",
+    color: "#F59E0B",
+    appliedIn: "Business Analytics Dashboard (MERN)",
+  },
+  {
+    label: "SQL",
+    domain: "Languages",
+    color: "#F59E0B",
+    appliedIn: "Document Risk Intelligence, FemCare",
+  },
+
+  // Frontend & Mobile (#E4E4E7)
+  {
+    label: "Next.js",
+    domain: "Frontend & Mobile",
+    color: "#E4E4E7",
+    appliedIn: "Portfolio & Full-Stack SSR Platforms",
+  },
+  {
+    label: "React",
+    domain: "Frontend & Mobile",
+    color: "#E4E4E7",
+    appliedIn: "Business Analytics Dashboard",
+  },
+  {
+    label: "Tailwind CSS",
+    domain: "Frontend & Mobile",
+    color: "#E4E4E7",
+    appliedIn: "Portfolio & Web Dashboards",
+  },
+  {
+    label: "Android SDK",
+    domain: "Frontend & Mobile",
+    color: "#E4E4E7",
+    appliedIn: "FemCare (Solo Mobile System)",
+  },
+  {
+    label: "Kotlin",
+    domain: "Frontend & Mobile",
+    color: "#E4E4E7",
+    appliedIn: "Modern Android UI & Jetpack Compose",
+  },
+
+  // Backend & Data (#10B981)
+  {
+    label: "Node.js",
+    domain: "Backend & Data",
+    color: "#10B981",
+    appliedIn: "Business Analytics Dashboard",
+  },
+  {
+    label: "Express.js",
+    domain: "Backend & Data",
+    color: "#10B981",
+    appliedIn: "Business Analytics Dashboard",
+  },
+  {
+    label: "FastAPI",
+    domain: "Backend & Data",
+    color: "#10B981",
+    appliedIn: "Document Risk Intelligence Platform",
+  },
+  {
+    label: "PostgreSQL",
+    domain: "Backend & Data",
+    color: "#10B981",
+    appliedIn: "Document Risk Intelligence Platform",
+  },
+  {
+    label: "MongoDB",
+    domain: "Backend & Data",
+    color: "#10B981",
+    appliedIn: "Business Analytics Dashboard",
+  },
+  {
+    label: "Firebase",
+    domain: "Backend & Data",
+    color: "#10B981",
+    appliedIn: "FemCare Background Cloud Sync",
+  },
+  {
+    label: "Room SQLite",
+    domain: "Backend & Data",
+    color: "#10B981",
+    appliedIn: "FemCare Local-First Persistence",
+  },
+
+  // AI & Infra (#FB923C)
+  {
+    label: "NLP / LLMs",
+    domain: "AI & Infra",
+    color: "#FB923C",
+    appliedIn: "Document Risk Intelligence Platform",
+  },
+  {
+    label: "Docker",
+    domain: "AI & Infra",
+    color: "#FB923C",
+    appliedIn: "Containerized Backend Services",
+  },
+  {
+    label: "Git",
+    domain: "AI & Infra",
+    color: "#FB923C",
+    appliedIn: "All Production & Hackathon Repos",
   },
 ];
 
-const CENTER_X = 400;
-const CENTER_Y = 210;
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
 
 /**
- * Interactive System Architecture Constellation with animated SVG node graph
- * and a live telemetry HUD inspector.
+ * Interactive 2D Physics Playground for Technical Arsenal.
  */
 export function SystemsSection() {
-  const [activeId, setActiveId] = useState<DomainId>("backend");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const activeDomain =
-    DOMAINS.find((domain) => domain.id === activeId) ?? DOMAINS[2];
+  const [gravityEnabled, setGravityEnabled] = useState(false);
+  const gravityRef = useRef(false);
+  gravityRef.current = gravityEnabled;
+
+  const [activeNode, setActiveNode] = useState<TechNodeSpec | null>(null);
+  const [cursorStyle, setCursorStyle] = useState<"default" | "grab" | "grabbing">(
+    "default"
+  );
+
+  const bodiesRef = useRef<PhysicsBody[]>([]);
+  const shockwavesRef = useRef<ShockwaveRing[]>([]);
+  const boundsRef = useRef({ width: 900, height: 500 });
+
+  const pointerRef = useRef<{
+    x: number;
+    y: number;
+    prevX: number;
+    prevY: number;
+    vx: number;
+    vy: number;
+    active: boolean;
+    grabbedIndex: number | null;
+    hoveredIndex: number | null;
+  }>({
+    x: 0,
+    y: 0,
+    prevX: 0,
+    prevY: 0,
+    vx: 0,
+    vy: 0,
+    active: false,
+    grabbedIndex: null,
+    hoveredIndex: null,
+  });
+
+  const initBodies = useCallback((width: number, height: number) => {
+    const isSmall = width < 640;
+    const cols = isSmall ? 4 : 5;
+    const rows = Math.ceil(TECH_SPECS.length / cols);
+
+    bodiesRef.current = TECH_SPECS.map((spec, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const cellW = width / (cols + 0.6);
+      const cellH = height / (rows + 0.8);
+
+      const pillWidth = Math.max(
+        isSmall ? 84 : 104,
+        spec.label.length * (isSmall ? 7.2 : 8.5) + (isSmall ? 30 : 40)
+      );
+      const pillHeight = isSmall ? 34 : 40;
+      const radius = pillWidth * 0.42;
+
+      return {
+        ...spec,
+        x: (col + 0.8) * cellW + (Math.random() - 0.5) * 28,
+        y: (row + 0.9) * cellH + (Math.random() - 0.5) * 24,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: (Math.random() - 0.5) * 1.4,
+        radius,
+        pillWidth,
+        pillHeight,
+      };
+    });
+  }, []);
+
+  const triggerShockwave = useCallback(() => {
+    const { width, height } = boundsRef.current;
+    const cx = width / 2;
+    const cy = height / 2;
+
+    shockwavesRef.current.push({
+      x: cx,
+      y: cy,
+      radius: 12,
+      alpha: 0.9,
+    });
+
+    bodiesRef.current.forEach((b) => {
+      const dx = b.x - cx;
+      const dy = b.y - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const impulse = Math.max(6, 18 - dist * 0.025);
+      b.vx += (dx / dist) * impulse;
+      b.vy += (dy / dist) * impulse - (gravityRef.current ? 5 : 0);
+    });
+  }, []);
+
+  const handleReset = useCallback(() => {
+    const { width, height } = boundsRef.current;
+    setGravityEnabled(false);
+    gravityRef.current = false;
+    setActiveNode(null);
+    initBodies(width, height);
+  }, [initBodies]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const updateSize = () => {
+      const rect = container.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(300, rect.width);
+      const h = Math.max(360, rect.height);
+
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const prevW = boundsRef.current.width;
+      boundsRef.current = { width: w, height: h };
+
+      if (bodiesRef.current.length === 0 || Math.abs(prevW - w) > 160) {
+        initBodies(w, h);
+      }
+    };
+
+    updateSize();
+    const resizeObserver = new ResizeObserver(updateSize);
+    resizeObserver.observe(container);
+
+    let rafId = 0;
+
+    const step = () => {
+      rafId = requestAnimationFrame(step);
+      const { width, height } = boundsRef.current;
+      const bodies = bodiesRef.current;
+      const ptr = pointerRef.current;
+      const hasGravity = gravityRef.current;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Smooth pointer velocity tracking
+      ptr.vx = ptr.x - ptr.prevX;
+      ptr.vy = ptr.y - ptr.prevY;
+      ptr.prevX = ptr.x;
+      ptr.prevY = ptr.y;
+
+      // 1. Update physics for each body
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+
+        if (ptr.grabbedIndex === i) {
+          b.x = ptr.x;
+          b.y = ptr.y;
+          b.vx = ptr.vx * 0.85;
+          b.vy = ptr.vy * 0.85;
+        } else {
+          if (hasGravity) {
+            b.vy += 0.36;
+          } else {
+            // Subtle zero-G drift so nodes stay alive
+            b.vx += (Math.random() - 0.5) * 0.03;
+            b.vy += (Math.random() - 0.5) * 0.03;
+          }
+
+          // Gentle magnetic repulsion when moving mouse without dragging
+          if (ptr.active && ptr.grabbedIndex === null) {
+            const dx = b.x - ptr.x;
+            const dy = b.y - ptr.y;
+            const dist = Math.hypot(dx, dy);
+            const wakeRadius = 115;
+            if (dist < wakeRadius && dist > 1) {
+              const force = ((wakeRadius - dist) / wakeRadius) * 0.55;
+              b.vx += (dx / dist) * force;
+              b.vy += (dy / dist) * force;
+            }
+          }
+
+          const damping = hasGravity ? 0.992 : 0.99;
+          b.vx *= damping;
+          b.vy *= damping;
+
+          // Clamp max speed
+          const speed = Math.hypot(b.vx, b.vy);
+          if (speed > 22) {
+            b.vx = (b.vx / speed) * 22;
+            b.vy = (b.vy / speed) * 22;
+          }
+
+          b.x += b.vx;
+          b.y += b.vy;
+        }
+
+        // Elastic wall collisions
+        const halfW = b.pillWidth / 2;
+        const halfH = b.pillHeight / 2;
+        const restitution = hasGravity ? 0.62 : 0.82;
+
+        if (b.x - halfW < 8) {
+          b.x = 8 + halfW;
+          b.vx = Math.abs(b.vx) * restitution;
+        } else if (b.x + halfW > width - 8) {
+          b.x = width - 8 - halfW;
+          b.vx = -Math.abs(b.vx) * restitution;
+        }
+
+        if (b.y - halfH < 8) {
+          b.y = 8 + halfH;
+          b.vy = Math.abs(b.vy) * restitution;
+        } else if (b.y + halfH > height - 8) {
+          b.y = height - 8 - halfH;
+          b.vy = -Math.abs(b.vy) * restitution;
+          if (hasGravity) {
+            b.vx *= 0.94; // Floor friction
+          }
+        }
+      }
+
+      // 2. Body-to-body elastic collision resolution
+      for (let i = 0; i < bodies.length; i++) {
+        for (let j = i + 1; j < bodies.length; j++) {
+          const a = bodies[i];
+          const b = bodies[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 0.01;
+          const minDist = (a.radius + b.radius) * 0.82;
+
+          if (dist < minDist) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = minDist - dist;
+
+            if (ptr.grabbedIndex !== i && ptr.grabbedIndex !== j) {
+              a.x -= nx * overlap * 0.5;
+              a.y -= ny * overlap * 0.5;
+              b.x += nx * overlap * 0.5;
+              b.y += ny * overlap * 0.5;
+            } else if (ptr.grabbedIndex === i) {
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+            } else {
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+            }
+
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+
+            if (velAlongNormal < 0) {
+              const e = 0.78;
+              const jImpulse = (-(1 + e) * velAlongNormal) / 2;
+              const impulseX = jImpulse * nx;
+              const impulseY = jImpulse * ny;
+
+              if (ptr.grabbedIndex !== i) {
+                a.vx -= impulseX;
+                a.vy -= impulseY;
+              }
+              if (ptr.grabbedIndex !== j) {
+                b.vx += impulseX;
+                b.vy += impulseY;
+              }
+            }
+          }
+        }
+      }
+
+      // 3. Draw constellation lines between nearby bodies of the same domain
+      for (let i = 0; i < bodies.length; i++) {
+        for (let j = i + 1; j < bodies.length; j++) {
+          const a = bodies[i];
+          const b = bodies[j];
+          if (a.domain !== b.domain) continue;
+
+          const dist = Math.hypot(b.x - a.x, b.y - a.y);
+          if (dist < 140) {
+            const alpha = (1 - dist / 140) * 0.28;
+            ctx.strokeStyle = a.color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // 4. Draw expanding shockwave rings
+      for (let i = shockwavesRef.current.length - 1; i >= 0; i--) {
+        const ring = shockwavesRef.current[i];
+        ring.radius += 14;
+        ring.alpha *= 0.93;
+
+        if (ring.alpha < 0.02) {
+          shockwavesRef.current.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(245, 158, 11, ${ring.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 5. Draw pill bodies
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        const isHighlighted =
+          ptr.grabbedIndex === i || ptr.hoveredIndex === i;
+
+        const left = b.x - b.pillWidth / 2;
+        const top = b.y - b.pillHeight / 2;
+
+        ctx.save();
+        if (isHighlighted) {
+          ctx.shadowColor = "rgba(245, 158, 11, 0.55)";
+          ctx.shadowBlur = 18;
+        }
+
+        drawRoundedRect(ctx, left, top, b.pillWidth, b.pillHeight, b.pillHeight / 2);
+        ctx.fillStyle = isHighlighted ? "#14141C" : "#0D0D12";
+        ctx.fill();
+
+        ctx.lineWidth = isHighlighted ? 1.5 : 1;
+        ctx.strokeStyle = isHighlighted ? "#F59E0B" : "rgba(255,255,255,0.12)";
+        ctx.stroke();
+        ctx.restore();
+
+        // Domain color dot
+        ctx.beginPath();
+        ctx.arc(left + 15, b.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+
+        // Label
+        ctx.font = "500 12px var(--font-mono), ui-monospace, monospace";
+        ctx.fillStyle = isHighlighted ? "#FFFFFF" : "#E4E4E7";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(b.label, left + 25, b.y + 0.5);
+      }
+    };
+
+    step();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+    };
+  }, [initBodies]);
+
+  const findHitBody = (x: number, y: number): number | null => {
+    const bodies = bodiesRef.current;
+    for (let i = bodies.length - 1; i >= 0; i--) {
+      const b = bodies[i];
+      if (
+        Math.abs(x - b.x) <= b.pillWidth / 2 + 4 &&
+        Math.abs(y - b.y) <= b.pillHeight / 2 + 4
+      ) {
+        return i;
+      }
+    }
+    return null;
+  };
+
+  const getLocalCoords = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    };
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const { x, y } = getLocalCoords(e);
+    const hit = findHitBody(x, y);
+    const ptr = pointerRef.current;
+
+    ptr.x = x;
+    ptr.y = y;
+    ptr.prevX = x;
+    ptr.prevY = y;
+    ptr.active = true;
+
+    if (hit !== null) {
+      ptr.grabbedIndex = hit;
+      ptr.hoveredIndex = hit;
+      setActiveNode(bodiesRef.current[hit]);
+      setCursorStyle("grabbing");
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const { x, y } = getLocalCoords(e);
+    const ptr = pointerRef.current;
+    ptr.x = x;
+    ptr.y = y;
+    ptr.active = true;
+
+    if (ptr.grabbedIndex !== null) {
+      return;
+    }
+
+    const hit = findHitBody(x, y);
+    ptr.hoveredIndex = hit;
+    if (hit !== null) {
+      setActiveNode(bodiesRef.current[hit]);
+      setCursorStyle("grab");
+    } else {
+      setCursorStyle("default");
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const ptr = pointerRef.current;
+    if (ptr.grabbedIndex !== null) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore if not captured
+      }
+      ptr.grabbedIndex = null;
+      setCursorStyle(ptr.hoveredIndex !== null ? "grab" : "default");
+    }
+  };
+
+  const handlePointerLeave = () => {
+    const ptr = pointerRef.current;
+    ptr.active = false;
+    if (ptr.grabbedIndex === null) {
+      ptr.hoveredIndex = null;
+      setCursorStyle("default");
+    }
+  };
 
   return (
     <section
       id="systems"
-      className="relative z-10 mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-24 sm:px-10 lg:px-12"
+      className="relative z-10 mx-auto w-full max-w-[1360px] scroll-mt-24 px-6 py-24 sm:px-10 lg:px-12"
     >
       {/* Section Header */}
       <motion.div
@@ -99,276 +639,133 @@ export function SystemsSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-10"
+        className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end"
       >
-        <p className="font-mono text-xs uppercase tracking-widest text-[#F59E0B]">
-          02 // CAPABILITIES
-        </p>
-        <h2 className="mt-3 font-syne text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Technical Arsenal<span className="text-[#F59E0B]">.</span>
-        </h2>
+        <div>
+          <p className="font-mono text-xs uppercase tracking-widest text-[#F59E0B]">
+            02 // CAPABILITIES
+          </p>
+          <h2 className="mt-3 font-syne text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+            Technical Arsenal<span className="text-[#F59E0B]">.</span>
+          </h2>
+        </div>
+
+        {/* Domain Legend */}
+        <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
+            Languages
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#E4E4E7]" />
+            Frontend &amp; Mobile
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+            Backend &amp; Data
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#FB923C]" />
+            AI &amp; Infra
+          </span>
+        </div>
       </motion.div>
 
-      {/* Interactive Cockpit Frame */}
+      {/* Interactive 2D Physics Viewport */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#07070A] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.65)] md:p-10"
+        className="overflow-hidden rounded-3xl border border-white/10 bg-[#07070A] shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
       >
-        {/* Subtle Radial Grid Background */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-35"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-            maskImage:
-              "radial-gradient(circle at 40% 50%, black 20%, transparent 80%)",
-            WebkitMaskImage:
-              "radial-gradient(circle at 40% 50%, black 20%, transparent 80%)",
-          }}
-        />
+          ref={containerRef}
+          className="relative h-[460px] w-full overflow-hidden md:h-[520px]"
+        >
+          {/* Subtle Radial Grid Background */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-25"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+            }}
+          />
 
-        <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          {/* Left / Main Stage: Interactive Animated SVG Node Graph */}
-          <div className="lg:col-span-8">
-            {/* Desktop Constellation Canvas */}
-            <div className="relative hidden h-[420px] w-full select-none md:block">
-              <svg
-                viewBox="0 0 800 420"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-                fill="none"
-              >
-                {/* Orbital rings around center core */}
-                <circle
-                  cx={CENTER_X}
-                  cy={CENTER_Y}
-                  r="112"
-                  stroke="rgba(255,255,255,0.05)"
-                  strokeDasharray="4 6"
-                />
-                <circle
-                  cx={CENTER_X}
-                  cy={CENTER_Y}
-                  r="185"
-                  stroke="rgba(245,158,11,0.08)"
-                  strokeDasharray="2 8"
-                />
+          {/* Top-Right Canvas HUD Controls */}
+          <div className="pointer-events-auto absolute top-4 right-4 z-20 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setGravityEnabled((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[11px] backdrop-blur-md transition-colors ${
+                gravityEnabled
+                  ? "border-[#F59E0B] bg-[#F59E0B] font-semibold text-[#050507]"
+                  : "border-white/15 bg-[#0D0D12]/80 text-foreground hover:border-[#F59E0B]/60"
+              }`}
+            >
+              <Magnet className="h-3.5 w-3.5" />
+              <span>{gravityEnabled ? "GRAVITY" : "ZERO-G"}</span>
+            </button>
 
-                {/* Animated Energy Beams connecting Core to each Hub */}
-                {DOMAINS.map((domain) => {
-                  const isActive = domain.id === activeId;
-                  const midX = (CENTER_X + domain.svgX) / 2;
-                  const pathD = `M ${CENTER_X} ${CENTER_Y} Q ${midX} ${CENTER_Y} ${domain.svgX} ${domain.svgY}`;
+            <button
+              type="button"
+              onClick={triggerShockwave}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D0D12]/80 px-3.5 py-1.5 font-mono text-[11px] text-foreground backdrop-blur-md transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B]"
+            >
+              <Zap className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <span>SHOCKWAVE</span>
+            </button>
 
-                  return (
-                    <g key={domain.id}>
-                      {/* Base dim track */}
-                      <path
-                        d={pathD}
-                        stroke="rgba(255,255,255,0.08)"
-                        strokeWidth="1.5"
-                      />
-                      {/* Animated dashed energy beam */}
-                      <motion.path
-                        d={pathD}
-                        stroke={isActive ? "#F59E0B" : "rgba(255,255,255,0.22)"}
-                        strokeWidth={isActive ? 2.25 : 1.25}
-                        strokeDasharray="6 6"
-                        animate={{ strokeDashoffset: [0, -24] }}
-                        transition={{
-                          repeat: Infinity,
-                          ease: "linear",
-                          duration: isActive ? 1.1 : 2.6,
-                        }}
-                        style={{
-                          filter: isActive
-                            ? "drop-shadow(0 0 8px rgba(245, 158, 11, 0.7))"
-                            : "none",
-                        }}
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
-
-              {/* Central Core Node */}
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                <motion.div
-                  animate={{ scale: [1, 1.03, 1] }}
-                  transition={{
-                    repeat: Infinity,
-                    duration: 3.4,
-                    ease: "easeInOut",
-                  }}
-                  className="relative flex flex-col items-center justify-center rounded-2xl border border-[#F59E0B]/45 bg-[#0D0D12] px-5 py-4 shadow-[0_0_40px_rgba(245,158,11,0.18)]"
-                >
-                  <span className="absolute -inset-2 -z-10 rounded-3xl bg-[#F59E0B]/10 blur-xl" />
-                  <Cpu className="mb-1.5 h-5 w-5 text-[#F59E0B]" />
-                  <span className="font-mono text-xs font-semibold tracking-widest text-foreground">
-                    HITEN // CORE
-                  </span>
-                  <span className="mt-0.5 font-mono text-[10px] text-muted">
-                    SYSTEM_GRAPH
-                  </span>
-                </motion.div>
-              </div>
-
-              {/* 4 Orbital Domain Hubs */}
-              {DOMAINS.map((domain) => {
-                const isActive = domain.id === activeId;
-                return (
-                  <motion.div
-                    key={domain.id}
-                    animate={{ y: [0, -4, 0] }}
-                    transition={{
-                      repeat: Infinity,
-                      duration: 3.8,
-                      delay: domain.floatDelay,
-                      ease: "easeInOut",
-                    }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 ${domain.posClass}`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setActiveId(domain.id)}
-                      onMouseEnter={() => setActiveId(domain.id)}
-                      className={`group relative flex min-w-[168px] flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all duration-300 ${
-                        isActive
-                          ? "border-[#F59E0B]/70 bg-[#0D0D12] shadow-[0_0_30px_rgba(245,158,11,0.22)] opacity-100 scale-[1.03]"
-                          : "border-white/10 bg-[#0D0D12]/80 opacity-60 hover:opacity-95 hover:border-white/25"
-                      }`}
-                    >
-                      {/* Pulsing amber halo when active */}
-                      {isActive && (
-                        <motion.span
-                          aria-hidden="true"
-                          animate={{ opacity: [0.35, 0.7, 0.35] }}
-                          transition={{
-                            repeat: Infinity,
-                            duration: 2.2,
-                            ease: "easeInOut",
-                          }}
-                          className="pointer-events-none absolute -inset-1 -z-10 rounded-2xl bg-[#F59E0B]/20 blur-md"
-                        />
-                      )}
-
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] tracking-widest text-[#F59E0B]">
-                          {domain.code}
-                        </span>
-                        <span
-                          className={`h-2 w-2 rounded-full transition-colors ${
-                            isActive
-                              ? "bg-[#F59E0B] shadow-[0_0_8px_#F59E0B]"
-                              : "bg-white/20"
-                          }`}
-                        />
-                      </div>
-
-                      <span className="mt-1.5 font-syne text-sm font-bold tracking-tight text-foreground">
-                        {domain.label}
-                      </span>
-
-                      <span className="mt-0.5 font-mono text-[10px] text-muted">
-                        {domain.stack.length} modules
-                      </span>
-                    </button>
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            {/* Mobile Stacked Interactive Selector */}
-            <div className="flex flex-col gap-3 md:hidden">
-              <div className="flex items-center justify-center gap-2 rounded-xl border border-[#F59E0B]/35 bg-[#0D0D12] px-4 py-2.5">
-                <Cpu className="h-4 w-4 text-[#F59E0B]" />
-                <span className="font-mono text-xs font-semibold tracking-widest text-foreground">
-                  HITEN // CORE
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                {DOMAINS.map((domain) => {
-                  const isActive = domain.id === activeId;
-                  return (
-                    <button
-                      key={domain.id}
-                      type="button"
-                      onClick={() => setActiveId(domain.id)}
-                      className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all ${
-                        isActive
-                          ? "border-[#F59E0B]/70 bg-[#0D0D12] shadow-[0_0_20px_rgba(245,158,11,0.18)]"
-                          : "border-white/10 bg-[#0D0D12]/60 opacity-70"
-                      }`}
-                    >
-                      <span className="font-mono text-[10px] text-[#F59E0B]">
-                        {domain.code}
-                      </span>
-                      <span className="mt-1 font-syne text-xs font-bold text-foreground">
-                        {domain.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D0D12]/80 px-3.5 py-1.5 font-mono text-[11px] text-muted backdrop-blur-md transition-colors hover:border-white/30 hover:text-foreground"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>RESET</span>
+            </button>
           </div>
 
-          {/* Right Column: Live Telemetry HUD Inspector */}
-          <div className="lg:col-span-4">
-            <div className="rounded-2xl border border-white/10 bg-[#0D0D12]/90 p-5 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
-              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3.5">
-                <div className="font-mono text-[11px] uppercase tracking-widest text-[#F59E0B]">
-                  SYS_MODULE // {activeDomain.label}
-                </div>
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F59E0B] opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F59E0B]" />
-                </span>
-              </div>
+          <canvas
+            ref={canvasRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onPointerLeave={handlePointerLeave}
+            style={{ cursor: cursorStyle, touchAction: "none" }}
+            className="relative z-10 h-full w-full block"
+          />
+        </div>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeDomain.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-4"
-                >
-                  {/* Crisp Interactive Tech Tiles */}
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {activeDomain.stack.map((tech) => (
-                      <div
-                        key={tech}
-                        className="group/tile relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#050507] px-3 py-2.5 font-mono text-xs text-foreground/90 transition-all duration-200 hover:border-[#F59E0B]/50 hover:text-white hover:shadow-[0_0_16px_rgba(245,158,11,0.12)]"
-                      >
-                        <span className="flex items-center gap-2">
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F59E0B]/70 transition-colors group-hover/tile:bg-[#F59E0B]" />
-                          <span className="truncate">{tech}</span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Applied In Readout */}
-                  <div className="mt-5 rounded-xl border border-white/[0.06] bg-[#050507]/80 p-3.5">
-                    <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted">
-                      <Layers className="h-3 w-3 text-[#F59E0B]" />
-                      <span>Applied In</span>
-                    </div>
-                    <p className="mt-1.5 font-mono text-xs leading-relaxed text-foreground/90">
-                      {activeDomain.appliedIn}
-                    </p>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+        {/* Bottom Live Telemetry Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#09090D] px-6 py-3.5 font-mono text-xs text-muted">
+          {activeNode ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="text-foreground">
+                <span className="text-[#F59E0B]">ACTIVE_NODE:</span>{" "}
+                {activeNode.label}
+              </span>
+              <span className="hidden sm:inline text-white/15">|</span>
+              <span>
+                <span className="text-[#F59E0B]">DOMAIN:</span>{" "}
+                {activeNode.domain}
+              </span>
+              <span className="hidden sm:inline text-white/15">|</span>
+              <span>
+                <span className="text-[#F59E0B]">APPLIED IN:</span>{" "}
+                {activeNode.appliedIn}
+              </span>
             </div>
-          </div>
+          ) : (
+            <span className="text-muted">
+              INTERACT: DRAG &amp; THROW NODES OR TOGGLE GRAVITY
+            </span>
+          )}
+
+          <span className="text-[11px] text-white/35">20 BODIES • 60FPS</span>
         </div>
       </motion.div>
     </section>

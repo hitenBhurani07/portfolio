@@ -3,6 +3,8 @@ import { Syne, Inter, JetBrains_Mono } from "next/font/google";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { NoiseOverlay } from "@/components/NoiseOverlay";
 import { CursorSpotlight } from "@/components/CursorSpotlight";
+import { BootCurtain } from "@/components/BootCurtain";
+import { CommandPalette } from "@/components/CommandPalette";
 import "./globals.css";
 
 const syne = Syne({
@@ -50,6 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background text-foreground flex flex-col overflow-x-hidden">
+        <BootCurtain />
+        <CommandPalette />
         <SmoothScrollProvider>
           <CursorSpotlight />
           <NoiseOverlay />

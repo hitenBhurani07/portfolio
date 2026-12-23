@@ -79,7 +79,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative z-10 mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-24 sm:px-10 lg:px-12"
+      className="relative z-10 mx-auto w-full max-w-[1360px] scroll-mt-24 px-6 py-24 sm:px-10 lg:px-12"
     >
       {/* Section Header */}
       <motion.div

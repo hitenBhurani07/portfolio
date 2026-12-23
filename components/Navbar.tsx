@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { ResumeModal } from "@/components/ResumeModal";
+import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/CommandPalette";
 
 const NAV_LINKS = [
   { label: "Work", href: "#work" },
@@ -86,6 +87,17 @@ export function Navbar() {
           >
             <span>Resume</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))
+            }
+            aria-label="Open command palette"
+            className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1.5 font-mono text-[11px] text-muted transition-colors duration-200 hover:border-[#F59E0B]/60 hover:text-[#F59E0B]"
+          >
+            <span>⌘K</span>
           </button>
 
           <button

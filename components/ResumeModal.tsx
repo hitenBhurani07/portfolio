@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  AlertCircle,
-  Check,
+  ArrowUpRight,
   FileText,
-  Loader2,
-  Send,
+  Mail,
+  MessageSquare,
   X,
 } from "lucide-react";
 
@@ -16,22 +16,35 @@ interface ResumeModalProps {
   onClose: () => void;
 }
 
-const FORMSUBMIT_ENDPOINT =
-  "https://formsubmit.co/ajax/hitenbhurani07@gmail.com";
+const EMAIL = "hitenbhurani07@gmail.com";
+const SUBJECT = "Resume Request — Hiten Bhurani";
+const BODY =
+  "Hi Hiten,\n\nI came across your portfolio and would like to request your latest resume.\n\nRole / Company: \n\nThanks,";
+const WHATSAPP_TEXT =
+  "Hi Hiten, I saw your portfolio and would like to request your resume.";
 
-type RequestStatus = "idle" | "submitting" | "success" | "error";
+const GMAIL_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${encodeURIComponent(
+  SUBJECT
+)}&body=${encodeURIComponent(BODY)}`;
+
+const MAILTO_URL = `mailto:${EMAIL}?subject=${encodeURIComponent(
+  SUBJECT
+)}&body=${encodeURIComponent(BODY)}`;
+
+const WHATSAPP_URL = `https://wa.me/918446165674?text=${encodeURIComponent(
+  WHATSAPP_TEXT
+)}`;
 
 /**
- * Gated resume access modal that logs requests via FormSubmit.
+ * Direct pre-filled resume request modal portaled to document.body
+ * so ancestor transforms (e.g. Navbar) never clip or trap fixed positioning.
  */
 export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
-  const [status, setStatus] = useState<RequestStatus>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    purpose: "",
-  });
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -52,58 +65,13 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
     };
   }, [isOpen, onClose]);
 
-  const handleClose = () => {
-    onClose();
-    setTimeout(() => {
-      setStatus("idle");
-      setErrorMessage("");
-    }, 250);
-  };
+  if (!mounted) return null;
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setStatus("submitting");
-    setErrorMessage("");
-
-    try {
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          companyOrPurpose: formData.purpose,
-          _subject: "Portfolio Resume Access Request",
-        }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json().catch(() => null);
-        throw new Error(
-          data?.message || "Unable to submit request. Please try again."
-        );
-      }
-
-      setStatus("success");
-      setFormData({ name: "", email: "", purpose: "" });
-    } catch (err) {
-      setStatus("error");
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Unable to submit request. Please try again."
-      );
-    }
-  };
-
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="resume-modal-title"
@@ -114,163 +82,125 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onClick={handleClose}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            onClick={onClose}
+            className="fixed inset-0 bg-black/80 backdrop-blur-md"
           />
 
           {/* Modal Card */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.95, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            exit={{ opacity: 0, scale: 0.95, y: 14 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-[#09090D] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.8)] sm:p-7"
+            className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-[#09090D] p-6 shadow-[0_32px_96px_rgba(0,0,0,0.85)] sm:p-7"
           >
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#F59E0B]">
-                  <FileText className="h-4 w-4" />
+            {/* Subtle top-right amber glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none -top-16 -right-16 absolute h-44 w-44 rounded-full bg-[#F59E0B]/15 blur-3xl"
+            />
+
+            {/* Header with prominent Close (X) button */}
+            <div className="relative z-10 flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#F59E0B]">
+                  <FileText className="h-5 w-5" />
                 </span>
                 <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-widest text-[#F59E0B]">
+                    PRIVACY-GATED // DIRECT COPY
+                  </span>
                   <h2
                     id="resume-modal-title"
-                    className="font-syne text-xl font-bold tracking-tight text-foreground"
+                    className="mt-0.5 font-syne text-xl font-bold tracking-tight text-foreground sm:text-2xl"
                   >
-                    Request Resume Access
+                    Request Resume
                   </h2>
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={handleClose}
-                aria-label="Close modal"
-                className="rounded-full border border-white/10 bg-white/5 p-1.5 text-muted transition-colors hover:border-[#F59E0B]/50 hover:text-foreground"
+                onClick={onClose}
+                aria-label="Close resume modal"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-foreground transition-colors hover:border-[#F59E0B] hover:bg-[#F59E0B]/10 hover:text-[#F59E0B]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              Resume is gated to prevent scraping. Enter your details below to
-              receive a direct copy.
+            <p className="relative z-10 mt-4 text-sm leading-relaxed text-muted">
+              To keep my details private and send the most relevant version,
+              request a direct copy via email or WhatsApp.
             </p>
 
-            {status === "success" ? (
-              <div className="mt-6 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] p-4">
-                <div className="flex items-start gap-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                  <p className="font-mono text-xs leading-relaxed text-emerald-300">
-                    Request logged. Hiten will share the resume directly to your
-                    email.
-                  </p>
+            {/* Pre-filled Action Buttons */}
+            <div className="relative z-10 mt-6 flex flex-col gap-3">
+              {/* 1. Primary Amber Button: Request via Gmail */}
+              <a
+                href={GMAIL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex w-full items-center justify-between rounded-2xl bg-[#F59E0B] px-4 py-3.5 text-[#050507] shadow-[0_0_25px_rgba(245,158,11,0.22)] transition-all hover:bg-[#fbbf24]"
+              >
+                <div className="flex items-center gap-3">
+                  <Mail className="h-4 w-4 shrink-0" />
+                  <div className="text-left">
+                    <div className="text-sm font-semibold">
+                      Request via Gmail
+                    </div>
+                    <div className="font-mono text-[10px] text-[#050507]/75">
+                      Pre-filled compose in browser
+                    </div>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="mt-4 w-full rounded-xl border border-white/10 bg-white/5 py-2.5 font-mono text-xs text-foreground transition-colors hover:border-[#F59E0B]/50 hover:text-[#F59E0B]"
-                >
-                  Close
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                <div>
-                  <label
-                    htmlFor="resume-name"
-                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
-                  >
-                    Full Name
-                  </label>
-                  <input
-                    id="resume-name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, name: e.target.value }))
-                    }
-                    placeholder="Ada Lovelace"
-                    className="w-full rounded-xl border border-white/10 bg-[#050507] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
-                  />
+                <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+
+              {/* 2. Secondary Glass Button: Open Default Mail App */}
+              <a
+                href={MAILTO_URL}
+                className="group flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-foreground backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/[0.08]"
+              >
+                <div className="flex items-center gap-3">
+                  <Mail className="h-4 w-4 shrink-0 text-[#F59E0B]" />
+                  <div className="text-left">
+                    <div className="text-sm font-medium">
+                      Open Default Mail App
+                    </div>
+                    <div className="font-mono text-[10px] text-muted">
+                      Launch system mail client
+                    </div>
+                  </div>
                 </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted transition-colors group-hover:text-foreground" />
+              </a>
 
-                <div>
-                  <label
-                    htmlFor="resume-email"
-                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
-                  >
-                    Work / Official Email
-                  </label>
-                  <input
-                    id="resume-email"
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        email: e.target.value,
-                      }))
-                    }
-                    placeholder="ada@company.com"
-                    className="w-full rounded-xl border border-white/10 bg-[#050507] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
-                  />
+              {/* 3. Subtle Outline Button: Request via WhatsApp */}
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex w-full items-center justify-between rounded-2xl border border-white/10 bg-transparent px-4 py-3.5 text-foreground transition-colors hover:border-[#F59E0B]/50 hover:bg-[#F59E0B]/[0.05]"
+              >
+                <div className="flex items-center gap-3">
+                  <MessageSquare className="h-4 w-4 shrink-0 text-[#F59E0B]" />
+                  <div className="text-left">
+                    <div className="text-sm font-medium">
+                      Request via WhatsApp
+                    </div>
+                    <div className="font-mono text-[10px] text-muted">
+                      Quick direct message
+                    </div>
+                  </div>
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="resume-purpose"
-                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
-                  >
-                    Company or Purpose
-                  </label>
-                  <input
-                    id="resume-purpose"
-                    type="text"
-                    required
-                    value={formData.purpose}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        purpose: e.target.value,
-                      }))
-                    }
-                    placeholder="Recruiting for 2027 SWE / Internship"
-                    className="w-full rounded-xl border border-white/10 bg-[#050507] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
-                  />
-                </div>
-
-                {status === "error" && (
-                  <p className="inline-flex items-center gap-2 font-mono text-xs text-rose-400">
-                    <AlertCircle className="h-4 w-4 shrink-0" />
-                    <span>{errorMessage}</span>
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={status === "submitting"}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#F59E0B] px-5 py-3 text-sm font-semibold text-[#050507] shadow-[0_0_25px_rgba(245,158,11,0.25)] transition-all hover:bg-[#fbbf24] disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {status === "submitting" ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Logging Request...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Request Access</span>
-                      <Send className="h-3.5 w-3.5" />
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted transition-colors group-hover:text-[#F59E0B]" />
+              </a>
+            </div>
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

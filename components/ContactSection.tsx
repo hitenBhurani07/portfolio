@@ -3,35 +3,30 @@
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
   Copy,
   FileText,
-  Loader2,
   Mail,
   MessageSquare,
   Phone,
   Send,
-  AlertCircle,
 } from "lucide-react";
 import { MagneticButton } from "@/components/MagneticButton";
 import { ResumeModal } from "@/components/ResumeModal";
 
-const FORMSUBMIT_ENDPOINT =
-  "https://formsubmit.co/ajax/hitenbhurani07@gmail.com";
-
-type SubmitStatus = "idle" | "submitting" | "success" | "error";
+const CONTACT_EMAIL = "hitenbhurani07@gmail.com";
 
 /**
  * High-conversion contact section with direct action cards and a
- * Formspree-wired message terminal.
+ * zero-backend Direct Dispatch message terminal.
  */
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
-  const [status, setStatus] = useState<SubmitStatus>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [dispatchReady, setDispatchReady] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -42,7 +37,7 @@ export function ContactSection() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText("hitenbhurani07@gmail.com");
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -50,46 +45,36 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setStatus("submitting");
-    setErrorMessage("");
+    const trimmed = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      subject: formData.subject.trim(),
+      message: formData.message.trim(),
+    };
 
-    try {
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          subject: formData.subject,
-          message: formData.message,
-          _subject: "Portfolio Contact: " + formData.subject,
-        }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json().catch(() => null);
-        throw new Error(
-          data?.message ||
-            "Transmission failed. Please use direct email or WhatsApp."
-        );
-      }
-
-      setStatus("success");
-      setFormData({ name: "", email: "", subject: "", message: "" });
-    } catch (err) {
-      setStatus("error");
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Transmission failed. Please try again."
-      );
+    if (
+      !trimmed.name ||
+      !trimmed.email ||
+      !trimmed.subject ||
+      !trimmed.message
+    ) {
+      return;
     }
+
+    setDispatchReady(true);
   };
+
+  const emailBody = `From: ${formData.name.trim()} (${formData.email.trim()})\n\n${formData.message.trim()}`;
+  const encodedSubject = encodeURIComponent(formData.subject.trim());
+  const encodedEmailBody = encodeURIComponent(emailBody);
+
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${CONTACT_EMAIL}&su=${encodedSubject}&body=${encodedEmailBody}`;
+  const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodedSubject}&body=${encodedEmailBody}`;
+  const whatsappUrl = `https://wa.me/918446165674?text=${encodeURIComponent(
+    `Hi Hiten,\n\nName: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nSubject: ${formData.subject.trim()}\n\n${formData.message.trim()}`
+  )}`;
 
   return (
     <section
@@ -153,7 +138,7 @@ export function ContactSection() {
                       Email (Click to Copy)
                     </p>
                     <p className="mt-0.5 font-mono text-sm text-foreground">
-                      hitenbhurani07@gmail.com
+                      {CONTACT_EMAIL}
                     </p>
                   </div>
                 </div>
@@ -167,7 +152,7 @@ export function ContactSection() {
                     )}
                   </span>
                   <a
-                    href="mailto:hitenbhurani07@gmail.com"
+                    href={`mailto:${CONTACT_EMAIL}`}
                     onClick={(e) => e.stopPropagation()}
                     aria-label="Open email client"
                     className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted transition-colors hover:border-[#F59E0B]/50 hover:text-[#F59E0B]"
@@ -203,7 +188,7 @@ export function ContactSection() {
                     WhatsApp &amp; Direct Call
                   </p>
                   <p className="mt-0.5 font-mono text-sm text-foreground">
-                    +91 84461 65674
+                    Instant message or voice call
                   </p>
                 </div>
               </div>
@@ -277,159 +262,230 @@ export function ContactSection() {
             </button>
           </div>
 
-          {/* Right Column: Interactive Message Terminal Form */}
+          {/* Right Column: Zero-Backend Direct Dispatch Terminal */}
           <div className="lg:col-span-7">
-            <form
-              onSubmit={handleSubmit}
-              className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#09090D] p-6 md:p-8"
-            >
-              <div className="space-y-5">
-                <div className="flex items-center justify-between border-b border-white/[0.06] pb-3.5">
-                  <span className="font-mono text-xs uppercase tracking-widest text-muted">
-                    &gt;_ message_terminal.tx
-                  </span>
-                  <span className="font-mono text-[11px] text-[#F59E0B]">
-                    TLS // DIRECT
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
-                    >
-                      Name
-                    </label>
-                    <input
-                      id="contact-name"
-                      name="name"
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          name: e.target.value,
-                        }))
-                      }
-                      placeholder="Ada Lovelace"
-                      className="w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
-                    >
-                      Email
-                    </label>
-                    <input
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          email: e.target.value,
-                        }))
-                      }
-                      placeholder="ada@company.com"
-                      className="w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-subject"
-                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
-                  >
-                    Subject / Opportunity
-                  </label>
-                  <input
-                    id="contact-subject"
-                    name="subject"
-                    type="text"
-                    required
-                    value={formData.subject}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        subject: e.target.value,
-                      }))
-                    }
-                    placeholder="2027 SWE Role / AI Systems Collaboration"
-                    className="w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    rows={4}
-                    required
-                    value={formData.message}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        message: e.target.value,
-                      }))
-                    }
-                    placeholder="Tell me about the team, problem, or system you're building..."
-                    className="w-full resize-none rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
-                  />
-                </div>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#09090D] p-6 md:p-8">
+              <div className="mb-5 flex items-center justify-between border-b border-white/[0.06] pb-3.5">
+                <span className="font-mono text-xs uppercase tracking-widest text-muted">
+                  &gt;_ message_terminal.tx
+                </span>
+                <span className="font-mono text-[11px] text-[#F59E0B]">
+                  {dispatchReady ? "DISPATCH // READY" : "ZERO-BACKEND // DIRECT"}
+                </span>
               </div>
 
-              {/* Status Feedback + Submit Button */}
-              <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-h-[24px]">
-                  {status === "success" && (
-                    <p className="inline-flex items-center gap-2 font-mono text-xs text-emerald-400">
-                      <Check className="h-4 w-4 shrink-0" />
-                      <span>Message transmitted successfully.</span>
-                    </p>
-                  )}
-                  {status === "error" && (
-                    <p className="inline-flex items-center gap-2 font-mono text-xs text-rose-400">
-                      <AlertCircle className="h-4 w-4 shrink-0" />
-                      <span>{errorMessage}</span>
-                    </p>
-                  )}
-                </div>
-
-                <MagneticButton>
-                  <button
-                    type="submit"
-                    disabled={status === "submitting"}
-                    className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#F59E0B] px-6 py-3.5 text-sm font-semibold text-[#050507] shadow-[0_0_25px_rgba(245,158,11,0.28)] transition-all duration-200 hover:bg-[#fbbf24] hover:shadow-[0_0_35px_rgba(245,158,11,0.45)] disabled:cursor-not-allowed disabled:opacity-70"
+              <AnimatePresence mode="wait">
+                {!dispatchReady ? (
+                  <motion.form
+                    key="compose-form"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    onSubmit={handleSubmit}
+                    className="flex flex-1 flex-col justify-between"
                   >
-                    {status === "submitting" ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Transmitting...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Transmit Message</span>
-                        <Send className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                      </>
-                    )}
-                  </button>
-                </MagneticButton>
-              </div>
-            </form>
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="contact-name"
+                            className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
+                          >
+                            Name
+                          </label>
+                          <input
+                            id="contact-name"
+                            name="name"
+                            type="text"
+                            required
+                            value={formData.name}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                name: e.target.value,
+                              }))
+                            }
+                            placeholder="Ada Lovelace"
+                            className="w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="contact-email"
+                            className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
+                          >
+                            Email
+                          </label>
+                          <input
+                            id="contact-email"
+                            name="email"
+                            type="email"
+                            required
+                            value={formData.email}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                email: e.target.value,
+                              }))
+                            }
+                            placeholder="ada@company.com"
+                            className="w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="contact-subject"
+                          className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
+                        >
+                          Subject / Opportunity
+                        </label>
+                        <input
+                          id="contact-subject"
+                          name="subject"
+                          type="text"
+                          required
+                          value={formData.subject}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              subject: e.target.value,
+                            }))
+                          }
+                          placeholder="2027 SWE Role / AI Systems Collaboration"
+                          className="w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="contact-message"
+                          className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted"
+                        >
+                          Message
+                        </label>
+                        <textarea
+                          id="contact-message"
+                          name="message"
+                          rows={4}
+                          required
+                          value={formData.message}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              message: e.target.value,
+                            }))
+                          }
+                          placeholder="Tell me about the team, problem, or system you're building..."
+                          className="w-full resize-none rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-foreground placeholder:text-muted/50 transition-colors focus:border-[#F59E0B] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-6 flex justify-end">
+                      <MagneticButton>
+                        <button
+                          type="submit"
+                          className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#F59E0B] px-6 py-3.5 text-sm font-semibold text-[#050507] shadow-[0_0_25px_rgba(245,158,11,0.28)] transition-all duration-200 hover:bg-[#fbbf24] hover:shadow-[0_0_35px_rgba(245,158,11,0.45)]"
+                        >
+                          <span>Transmit Message</span>
+                          <Send className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                        </button>
+                      </MagneticButton>
+                    </div>
+                  </motion.form>
+                ) : (
+                  <motion.div
+                    key="dispatch-channels"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex flex-1 flex-col justify-between"
+                  >
+                    <div>
+                      <h3 className="font-syne text-2xl font-bold tracking-tight text-foreground">
+                        Select Dispatch Channel
+                      </h3>
+                      <p className="mt-1.5 text-sm text-muted">
+                        Your message is packaged and ready. Choose how you want
+                        to send it directly:
+                      </p>
+
+                      {/* Brief Preview */}
+                      <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#050507] p-4 font-mono text-xs">
+                        <div className="text-[10px] uppercase tracking-widest text-[#F59E0B]">
+                          SUBJECT PREVIEW
+                        </div>
+                        <div className="mt-1 truncate text-foreground">
+                          {formData.subject}
+                        </div>
+                        <div className="mt-1 text-[11px] text-muted">
+                          From: {formData.name} ({formData.email})
+                        </div>
+                      </div>
+
+                      {/* 3 Pre-filled Dispatch Buttons */}
+                      <div className="mt-5 flex flex-col gap-3">
+                        {/* 1. Primary Amber Button: Send via Gmail */}
+                        <a
+                          href={gmailUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex w-full items-center justify-between rounded-xl bg-[#F59E0B] px-4 py-3.5 text-sm font-semibold text-[#050507] shadow-[0_0_25px_rgba(245,158,11,0.22)] transition-all hover:bg-[#fbbf24]"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <Mail className="h-4 w-4" />
+                            <span>Send via Gmail</span>
+                          </span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </a>
+
+                        {/* 2. Secondary Glass Button: Open Default Mail App */}
+                        <a
+                          href={mailtoUrl}
+                          className="inline-flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/10"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <Mail className="h-4 w-4 text-[#F59E0B]" />
+                            <span>Open Default Mail App</span>
+                          </span>
+                          <ArrowUpRight className="h-4 w-4 text-muted" />
+                        </a>
+
+                        {/* 3. Subtle Outline Button: Send via WhatsApp */}
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex w-full items-center justify-between rounded-xl border border-white/10 bg-transparent px-4 py-3.5 text-sm font-medium text-muted transition-colors hover:border-[#F59E0B]/50 hover:text-foreground"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <MessageSquare className="h-4 w-4 text-[#F59E0B]" />
+                            <span>Send via WhatsApp</span>
+                          </span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 border-t border-white/[0.06] pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setDispatchReady(false)}
+                        className="inline-flex items-center gap-2 font-mono text-xs text-muted transition-colors hover:text-[#F59E0B]"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>Edit Message</span>
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </motion.div>

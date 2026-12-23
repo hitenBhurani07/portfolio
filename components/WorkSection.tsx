@@ -65,18 +65,15 @@ export function WorkSection() {
                 className="flex flex-col"
               >
                 {/* Upper Visual Stage */}
-                <div className="relative h-52 w-full overflow-hidden border-b border-border bg-surface-elevated">
+                <div className="relative h-56 w-full overflow-hidden border-b border-border bg-surface-elevated pt-6">
                   {/* Subtle radial glow behind widget */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_70%)] opacity-70 transition-opacity duration-300 group-hover:opacity-100"
                   />
 
-                  {/* Watermarked index */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-2 right-4 select-none font-syne text-6xl font-extrabold leading-none text-foreground/[0.06]"
-                  >
+                  {/* Crisp visible index badge */}
+                  <span className="pointer-events-none absolute top-3 right-3.5 z-20 select-none rounded-full border border-border bg-surface/95 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-accent shadow-xs">
                     {indexLabel}
                   </span>
 

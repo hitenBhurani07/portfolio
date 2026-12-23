@@ -171,6 +171,8 @@ const CANVAS_THEMES: Record<
     accent: string;
     flashColor: string;
     shockwaveRgb: string;
+    hardShadow: boolean;
+    lineWidth: number;
   }
 > = {
   dark: {
@@ -182,27 +184,40 @@ const CANVAS_THEMES: Record<
     accent: "#F59E0B",
     flashColor: "#FFFFFF",
     shockwaveRgb: "245, 158, 11",
+    hardShadow: false,
+    lineWidth: 1.5,
   },
   light: {
     pillBg: "#FFFFFF",
-    pillActiveBg: "#FEF3C7",
-    pillBorder: "rgba(10, 10, 12, 0.22)",
-    pillText: "#0A0A0C",
-    pillActiveText: "#0A0A0C",
-    accent: "#D97706",
-    flashColor: "#D97706",
-    shockwaveRgb: "217, 119, 6",
+    pillActiveBg: "#FFF1EC",
+    pillBorder: "#09090B",
+    pillText: "#09090B",
+    pillActiveText: "#09090B",
+    accent: "#FF3B00",
+    flashColor: "#FF3B00",
+    shockwaveRgb: "255, 59, 0",
+    hardShadow: true,
+    lineWidth: 2,
   },
   blueprint: {
-    pillBg: "#071A38",
-    pillActiveBg: "#0B2954",
-    pillBorder: "rgba(56, 189, 248, 0.45)",
-    pillText: "#E0F2FE",
+    pillBg: "rgba(0, 240, 255, 0.12)",
+    pillActiveBg: "rgba(0, 240, 255, 0.24)",
+    pillBorder: "#00F0FF",
+    pillText: "#E0F7FF",
     pillActiveText: "#FFFFFF",
-    accent: "#38BDF8",
-    flashColor: "#E0F2FE",
-    shockwaveRgb: "56, 189, 248",
+    accent: "#00F0FF",
+    flashColor: "#39FF14",
+    shockwaveRgb: "0, 240, 255",
+    hardShadow: false,
+    lineWidth: 1.5,
   },
+};
+
+const LIGHT_DOMAIN_COLORS: Record<DomainKey, string> = {
+  Languages: "#FF3B00",
+  "Frontend & Mobile": "#1D4ED8",
+  "Backend & Data": "#059669",
+  "AI & Infra": "#7C3AED",
 };
 
 function drawRoundedRect(
@@ -522,13 +537,18 @@ export function SystemsSection() {
 
           const dist = Math.hypot(b.x - a.x, b.y - a.y);
           if (dist < 150) {
-            const alpha = (1 - dist / 150) * 0.32;
+            const alpha =
+              themeRef.current === "blueprint"
+                ? (1 - dist / 150) * 0.45
+                : (1 - dist / 150) * 0.32;
             ctx.strokeStyle =
-              themeRef.current === "light" && a.color === "#E4E4E7"
-                ? "#52525B"
-                : a.color;
+              themeRef.current === "blueprint"
+                ? "#00F0FF"
+                : themeRef.current === "light"
+                  ? LIGHT_DOMAIN_COLORS[a.domain]
+                  : a.color;
             ctx.globalAlpha = alpha;
-            ctx.lineWidth = 1.2;
+            ctx.lineWidth = 1.25;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -568,7 +588,19 @@ export function SystemsSection() {
         const top = b.y - b.pillHeight / 2;
 
         ctx.save();
-        if (isHighlighted || b.flash > 0.15) {
+        // Hard brutalist offset shadow in Light mode
+        if (palette.hardShadow) {
+          drawRoundedRect(
+            ctx,
+            left + 3,
+            top + 3,
+            b.pillWidth,
+            b.pillHeight,
+            b.pillHeight / 2
+          );
+          ctx.fillStyle = isHighlighted ? palette.accent : "#09090B";
+          ctx.fill();
+        } else if (isHighlighted || b.flash > 0.15) {
           ctx.shadowColor = b.flash > 0.2 ? palette.flashColor : palette.accent;
           ctx.shadowBlur = isHighlighted ? 20 : b.flash * 22;
         }
@@ -579,13 +611,13 @@ export function SystemsSection() {
 
         if (b.flash > 0.05) {
           ctx.save();
-          ctx.globalAlpha = b.flash * 0.22;
+          ctx.globalAlpha = b.flash * 0.26;
           ctx.fillStyle = palette.flashColor;
           ctx.fill();
           ctx.restore();
         }
 
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = palette.lineWidth;
         ctx.strokeStyle =
           b.flash > 0.25
             ? palette.flashColor
@@ -596,11 +628,13 @@ export function SystemsSection() {
         ctx.restore();
 
         const dotColor =
-          themeRef.current === "light" && b.color === "#E4E4E7"
-            ? "#52525B"
-            : b.color;
+          themeRef.current === "light"
+            ? LIGHT_DOMAIN_COLORS[b.domain]
+            : themeRef.current === "blueprint"
+              ? "#00F0FF"
+              : b.color;
         ctx.beginPath();
-        ctx.arc(left + 17, b.y, 4, 0, Math.PI * 2);
+        ctx.arc(left + 17, b.y, 4.2, 0, Math.PI * 2);
         ctx.fillStyle = dotColor;
         ctx.fill();
 

@@ -4,6 +4,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ReactNode,
@@ -32,8 +33,8 @@ const SoundContext = createContext<SoundContextValue>({
  * Defaults to muted (soundEnabled = false) until explicitly enabled by the user.
  */
 export function SoundProvider({ children }: { children: ReactNode }) {
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const enabledRef = useRef(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const enabledRef = useRef(true);
   const ctxRef = useRef<AudioContext | null>(null);
   const lastCollisionRef = useRef(0);
 
@@ -52,6 +53,19 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     }
     return ctxRef.current;
   }, []);
+
+  // Unlock AudioContext on first user gesture so always-on SFX work cleanly
+  useEffect(() => {
+    const unlock = () => {
+      ensureContext();
+    };
+    window.addEventListener("pointerdown", unlock, { once: true, passive: true });
+    window.addEventListener("keydown", unlock, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, [ensureContext]);
 
   const playClick = useCallback(() => {
     if (!enabledRef.current) return;

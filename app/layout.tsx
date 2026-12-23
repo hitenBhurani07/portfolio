@@ -7,7 +7,6 @@ import { BootCurtain } from "@/components/BootCurtain";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SoundProvider } from "@/lib/soundEngine";
-import { SystemHud } from "@/components/SystemHud";
 import "./globals.css";
 
 const syne = Syne({
@@ -52,6 +51,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme="light"
+      suppressHydrationWarning
       className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background text-foreground flex flex-col overflow-x-hidden">
@@ -61,7 +62,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CommandPalette />
             <SmoothScrollProvider>
               <CustomCursor />
-              <SystemHud />
               <NoiseOverlay />
               <div className="relative z-10 flex min-h-screen flex-col">
                 {children}

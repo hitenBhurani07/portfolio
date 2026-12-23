@@ -23,7 +23,12 @@ const PARTICLE_COUNT = 6500;
 
 const THEME_PALETTES: Record<
   ThemeMode,
-  { primary: string; secondary: string; core: string; isLight: number }
+  {
+    primary: string;
+    secondary: string;
+    core: string;
+    isLight: number;
+  }
 > = {
   dark: {
     primary: "#F59E0B",
@@ -32,15 +37,15 @@ const THEME_PALETTES: Record<
     isLight: 0,
   },
   light: {
-    primary: "#B45309",
-    secondary: "#1C1917",
-    core: "#0A0A0C",
+    primary: "#FF3B00",
+    secondary: "#09090B",
+    core: "#09090B",
     isLight: 1,
   },
   blueprint: {
-    primary: "#38BDF8",
-    secondary: "#0284C7",
-    core: "#E0F2FE",
+    primary: "#00F0FF",
+    secondary: "#FFFFFF",
+    core: "#E0F7FF",
     isLight: 0,
   },
 };

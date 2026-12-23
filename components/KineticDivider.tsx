@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { useTheme } from "@/components/ThemeProvider";
 
 interface KineticDividerProps {
   topText: string;
@@ -54,6 +55,7 @@ function renderStyledRow(text: string, highlightAccents: boolean) {
  */
 export function KineticDivider({ topText, bottomText }: KineticDividerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { theme } = useTheme();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -79,7 +81,12 @@ export function KineticDivider({ topText, bottomText }: KineticDividerProps) {
         <motion.div
           style={{
             x: topX,
-            WebkitTextStroke: "1px color-mix(in srgb, var(--foreground) 22%, transparent)",
+            WebkitTextStroke:
+              theme === "light"
+                ? "1.5px #09090B"
+                : theme === "blueprint"
+                  ? "1px rgba(0, 240, 255, 0.55)"
+                  : "1px rgba(255, 255, 255, 0.2)",
           }}
           className="flex w-max select-none whitespace-nowrap font-syne text-6xl font-extrabold uppercase leading-none tracking-tighter text-transparent sm:text-8xl lg:text-[7.5rem]"
         >
@@ -89,7 +96,13 @@ export function KineticDivider({ topText, bottomText }: KineticDividerProps) {
         {/* Bottom Row: Scrubs RIGHT (subtle foreground fill) */}
         <motion.div
           style={{ x: bottomX }}
-          className="flex w-max select-none whitespace-nowrap font-syne text-6xl font-extrabold uppercase leading-none tracking-tighter text-foreground/10 sm:text-8xl lg:text-[7.5rem]"
+          className={`flex w-max select-none whitespace-nowrap font-syne text-6xl font-extrabold uppercase leading-none tracking-tighter sm:text-8xl lg:text-[7.5rem] ${
+            theme === "light"
+              ? "text-[#09090B]/15"
+              : theme === "blueprint"
+                ? "text-[#00F0FF]/15"
+                : "text-white/10"
+          }`}
         >
           {renderStyledRow(bottomText, false)}
         </motion.div>

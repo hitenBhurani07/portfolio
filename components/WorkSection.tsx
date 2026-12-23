@@ -65,17 +65,17 @@ export function WorkSection() {
                 className="flex flex-col"
               >
                 {/* Upper Visual Stage */}
-                <div className="relative h-52 w-full overflow-hidden border-b border-white/[0.06] bg-[#07070A]">
+                <div className="relative h-52 w-full overflow-hidden border-b border-border bg-surface-elevated">
                   {/* Subtle radial glow behind widget */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(245,158,11,0.12),transparent_70%)] opacity-70 transition-opacity duration-300 group-hover:opacity-100"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_70%)] opacity-70 transition-opacity duration-300 group-hover:opacity-100"
                   />
 
                   {/* Watermarked index */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-2 right-4 select-none font-syne text-6xl font-extrabold leading-none text-white/[0.04]"
+                    className="pointer-events-none absolute top-2 right-4 select-none font-syne text-6xl font-extrabold leading-none text-foreground/[0.06]"
                   >
                     {indexLabel}
                   </span>
@@ -92,11 +92,11 @@ export function WorkSection() {
                 {/* Lower Content Stage */}
                 <div className="flex flex-1 flex-col justify-between gap-6 p-6">
                   <div>
-                    <span className="inline-block rounded-full border border-[#F59E0B]/25 bg-[#F59E0B]/10 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F59E0B]">
+                    <span className="inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-accent">
                       {project.badge}
                     </span>
 
-                    <h3 className="mt-4 font-syne text-xl font-bold tracking-tight text-foreground transition-colors group-hover:text-white sm:text-2xl">
+                    <h3 className="mt-4 font-syne text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                       {project.title}
                     </h3>
 

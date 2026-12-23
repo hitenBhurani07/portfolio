@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Menu,
@@ -9,8 +9,6 @@ import {
   Moon,
   Sun,
   Grid2X2,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { ResumeModal } from "@/components/ResumeModal";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/CommandPalette";
@@ -47,8 +45,13 @@ function smoothScrollTo(href: string) {
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
-  const { soundEnabled, toggleSound, playClick } = useSound();
+  const { playClick } = useSound();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleNavClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -99,7 +102,7 @@ export function Navbar() {
           >
             {THEME_OPTIONS.map((opt) => {
               const Icon = opt.icon;
-              const isActive = theme === opt.id;
+              const isActive = mounted && theme === opt.id;
               return (
                 <button
                   key={opt.id}
@@ -152,25 +155,6 @@ export function Navbar() {
           >
             <span>Resume</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={soundEnabled ? "Disable sound effects" : "Enable sound effects"}
-            aria-pressed={soundEnabled}
-            className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[10px] transition-colors duration-200 ${
-              soundEnabled
-                ? "border-accent/60 bg-accent/15 text-accent"
-                : "border-border bg-background/60 text-muted hover:border-accent hover:text-foreground"
-            }`}
-          >
-            {soundEnabled ? (
-              <Volume2 className="h-3 w-3" />
-            ) : (
-              <VolumeX className="h-3 w-3" />
-            )}
-            <span>SFX: {soundEnabled ? "ON" : "OFF"}</span>
           </button>
 
           <button

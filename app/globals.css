@@ -9,31 +9,34 @@
   --foreground: #F4F4F5;
   --muted: #A1A1AA;
   --accent: #F59E0B;
+  --accent-secondary: #10B981;
   --accent-contrast: #050507;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --background: #F4F3EF;
+  --background: #FAF9F6;
   --surface: #FFFFFF;
-  --surface-elevated: #FAF9F6;
-  --border: rgba(10, 10, 12, 0.12);
-  --foreground: #0A0A0C;
-  --muted: #52525B;
-  --accent: #D97706;
+  --surface-elevated: #F4F4F0;
+  --border: #09090B;
+  --foreground: #09090B;
+  --muted: #3F3F46;
+  --accent: #FF3B00;
+  --accent-secondary: #1D4ED8;
   --accent-contrast: #FFFFFF;
   color-scheme: light;
 }
 
 [data-theme="blueprint"] {
-  --background: #041024;
-  --surface: #071A38;
-  --surface-elevated: #06152E;
-  --border: rgba(56, 189, 248, 0.35);
-  --foreground: #E0F2FE;
+  --background: #020B1C;
+  --surface: rgba(4, 24, 54, 0.85);
+  --surface-elevated: #03132B;
+  --border: rgba(0, 240, 255, 0.45);
+  --foreground: #E0F7FF;
   --muted: #7DD3FC;
-  --accent: #38BDF8;
-  --accent-contrast: #041024;
+  --accent: #00F0FF;
+  --accent-secondary: #39FF14;
+  --accent-contrast: #020B1C;
   color-scheme: dark;
 }
 
@@ -45,6 +48,7 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-secondary: var(--accent-secondary);
   --color-accent-contrast: var(--accent-contrast);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
@@ -61,19 +65,46 @@ body {
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
-/* Blueprint X-Ray CAD global grid & dashed schematic outlines */
+/* Swiss Neo-Brutalist Editorial: subtle dot-matrix paper texture & hard offset shadows */
+[data-theme="light"] body {
+  background-image: radial-gradient(rgba(9, 9, 11, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+[data-theme="light"] .rounded-2xl,
+[data-theme="light"] .rounded-3xl {
+  border-width: 2px !important;
+  border-color: #09090B !important;
+  box-shadow: 5px 5px 0px #09090B;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="light"] .group:hover > .rounded-2xl,
+[data-theme="light"] .group.rounded-2xl:hover,
+[data-theme="light"] a.rounded-2xl:hover,
+[data-theme="light"] button.rounded-2xl:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0px #FF3B00;
+}
+
+/* Holographic CAD / JARVIS Schematic: dual-layer grid & glowing cyan borders */
 [data-theme="blueprint"] body {
   background-image:
-    linear-gradient(rgba(56, 189, 248, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.075) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(rgba(0, 240, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(0, 240, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
   background-attachment: fixed;
 }
 
 [data-theme="blueprint"] .rounded-2xl,
 [data-theme="blueprint"] .rounded-3xl {
   border-style: dashed !important;
-  border-color: rgba(56, 189, 248, 0.35) !important;
+  border-color: rgba(0, 240, 255, 0.45) !important;
+  box-shadow:
+    0 0 20px rgba(0, 240, 255, 0.08),
+    inset 0 0 12px rgba(0, 240, 255, 0.06);
 }
 
 ::selection {

@@ -18,16 +18,16 @@ interface ThemeContextValue {
 const STORAGE_KEY = "hb_theme";
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: "light",
   setTheme: () => {},
 });
 
 /**
  * 3-mode theme provider (dark | light | blueprint) persisted in localStorage
- * and reflected on <html data-theme="...">.
+ * and reflected on <html data-theme="...">. Defaults to "light".
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>("dark");
+  const [theme, setThemeState] = useState<ThemeMode>("light");
 
   useEffect(() => {
     try {
@@ -40,7 +40,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage errors
     }
-    document.documentElement.setAttribute("data-theme", "dark");
+    document.documentElement.setAttribute("data-theme", "light");
   }, []);
 
   const setTheme = (mode: ThemeMode) => {

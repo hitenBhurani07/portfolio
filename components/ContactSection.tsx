@@ -79,7 +79,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative z-10 mx-auto w-full max-w-[1360px] scroll-mt-24 px-6 py-24 sm:px-10 lg:px-12"
+      className="relative z-10 mx-auto w-full max-w-[1360px] scroll-mt-24 px-4 py-16 sm:px-10 sm:py-24 lg:px-12"
     >
       {/* Section Header */}
       <motion.div
@@ -138,7 +138,7 @@ export function ContactSection() {
                     <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
                       Email (Click to Copy)
                     </p>
-                    <p className="mt-0.5 font-mono text-sm text-foreground">
+                    <p className="mt-0.5 break-all font-mono text-xs sm:text-sm text-foreground">
                       {CONTACT_EMAIL}
                     </p>
                   </div>
@@ -230,7 +230,7 @@ export function ContactSection() {
                   <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
                     LinkedIn
                   </p>
-                  <p className="mt-0.5 font-mono text-sm text-foreground">
+                  <p className="mt-0.5 break-all font-mono text-xs sm:text-sm text-foreground">
                     linkedin.com/in/hitenbhurani
                   </p>
                 </div>
@@ -263,18 +263,9 @@ export function ContactSection() {
             </button>
           </div>
 
-          {/* Right Column: Zero-Backend Direct Dispatch Terminal */}
+          {/* Right Column: Direct Dispatch Form */}
           <div className="lg:col-span-7">
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-6 md:p-8">
-              <div className="mb-5 flex items-center justify-between border-b border-border pb-3.5">
-                <span className="font-mono text-xs uppercase tracking-widest text-muted">
-                  &gt;_ message_terminal.tx
-                </span>
-                <span className="font-mono text-[11px] text-accent">
-                  {dispatchReady ? "DISPATCH // READY" : "ZERO-BACKEND // DIRECT"}
-                </span>
-              </div>
-
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-5 sm:p-6 md:p-8">
               <AnimatePresence mode="wait">
                 {!dispatchReady ? (
                   <motion.form

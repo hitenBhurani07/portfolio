@@ -346,6 +346,8 @@ export function HeroCanvas({
     const updatePositionOffset = () => {
       const isDesktop = window.innerWidth >= 768;
       points.position.x = isDesktop ? 1.6 : 0;
+      points.position.y = isDesktop ? 0 : -0.35;
+      camera.position.z = isDesktop ? 5.6 : 6.8;
     };
     updatePositionOffset();
     scene.add(points);

@@ -63,10 +63,10 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed top-5 left-1/2 z-50 w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2">
+    <header className="fixed top-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-5xl -translate-x-1/2 sm:top-5 sm:w-[calc(100%-2rem)]">
       <nav
         aria-label="Primary Navigation"
-        className="flex items-center justify-between gap-3 rounded-full border border-border bg-surface/80 px-4 py-2 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.22)] sm:px-5"
+        className="flex items-center justify-between gap-2 rounded-full border border-border bg-surface/80 px-3.5 py-2 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.22)] sm:gap-3 sm:px-5"
       >
         {/* Left: Monogram */}
         <a
@@ -213,6 +213,30 @@ export function Navbar() {
                 </li>
               ))}
             </ul>
+
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3 px-2">
+              <div className="flex items-center gap-2 font-mono text-xs text-muted">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                <span>Available • 2027</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  playClick();
+                  window.dispatchEvent(
+                    new CustomEvent(OPEN_COMMAND_PALETTE_EVENT)
+                  );
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-background/60 px-3 py-1 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-accent"
+              >
+                <span>⌘K Search</span>
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

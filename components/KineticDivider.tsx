@@ -74,9 +74,9 @@ export function KineticDivider({ topText, bottomText }: KineticDividerProps) {
   return (
     <div
       ref={containerRef}
-      className="relative z-10 w-full overflow-hidden border-y border-border bg-surface/50 py-10 md:py-14"
+      className="relative z-10 w-full overflow-hidden border-y border-border bg-surface/50 py-7 md:py-14"
     >
-      <div className="flex flex-col gap-3 md:gap-5">
+      <div className="flex flex-col gap-2 md:gap-5">
         {/* Top Row: Scrubs LEFT (hollow stroke + Accent words) */}
         <motion.div
           style={{
@@ -88,7 +88,7 @@ export function KineticDivider({ topText, bottomText }: KineticDividerProps) {
                   ? "1px rgba(0, 240, 255, 0.55)"
                   : "1px rgba(255, 255, 255, 0.2)",
           }}
-          className="flex w-max select-none whitespace-nowrap font-syne text-6xl font-extrabold uppercase leading-none tracking-tighter text-transparent sm:text-8xl lg:text-[7.5rem]"
+          className="flex w-max select-none whitespace-nowrap font-syne text-4xl font-extrabold uppercase leading-none tracking-tighter text-transparent sm:text-8xl lg:text-[7.5rem]"
         >
           {renderStyledRow(topText, true)}
         </motion.div>
@@ -96,7 +96,7 @@ export function KineticDivider({ topText, bottomText }: KineticDividerProps) {
         {/* Bottom Row: Scrubs RIGHT (subtle foreground fill) */}
         <motion.div
           style={{ x: bottomX }}
-          className={`flex w-max select-none whitespace-nowrap font-syne text-6xl font-extrabold uppercase leading-none tracking-tighter sm:text-8xl lg:text-[7.5rem] ${
+          className={`flex w-max select-none whitespace-nowrap font-syne text-4xl font-extrabold uppercase leading-none tracking-tighter sm:text-8xl lg:text-[7.5rem] ${
             theme === "light"
               ? "text-[#09090B]/15"
               : theme === "blueprint"

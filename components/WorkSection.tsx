@@ -19,7 +19,7 @@ export function WorkSection() {
   return (
     <section
       id="work"
-      className="relative z-10 mx-auto w-full max-w-[1360px] scroll-mt-24 px-6 py-24 sm:px-10 lg:px-12"
+      className="relative z-10 mx-auto w-full max-w-[1360px] scroll-mt-24 px-4 py-16 sm:px-10 sm:py-24 lg:px-12"
     >
       {/* Section Header */}
       <motion.div

@@ -75,7 +75,7 @@ export function Hero() {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-screen flex-col justify-between overflow-hidden pt-28 pb-0"
+      className="relative flex min-h-screen flex-col justify-between overflow-hidden pt-24 pb-0 md:pt-28"
     >
       {/* Interactive Three.js GLSL Particle Background */}
       <HeroCanvas
@@ -105,7 +105,7 @@ export function Hero() {
           </motion.p>
 
           {/* Headline with staggered word reveal */}
-          <h1 className="font-syne text-5xl font-extrabold leading-[0.94] tracking-tight text-foreground sm:text-7xl xl:text-[5.5rem]">
+          <h1 className="font-syne text-[2.5rem] font-extrabold leading-[0.98] tracking-tight text-foreground sm:text-7xl xl:text-[5.5rem] sm:leading-[0.94]">
             {HEADLINE_WORDS.map((word, index) => (
               <span
                 key={`${word}-${index}`}

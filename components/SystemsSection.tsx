@@ -301,10 +301,10 @@ export function SystemsSection() {
       const cellH = height / (rows + 0.8);
 
       const pillWidth = Math.max(
-        isSmall ? 96 : 120,
-        spec.label.length * (isSmall ? 7.8 : 9.2) + (isSmall ? 36 : 48)
+        isSmall ? 78 : 120,
+        spec.label.length * (isSmall ? 6.8 : 9.2) + (isSmall ? 26 : 48)
       );
-      const pillHeight = isSmall ? 40 : 48;
+      const pillHeight = isSmall ? 34 : 48;
       const radius = pillWidth * 0.44;
 
       return {
@@ -742,7 +742,7 @@ export function SystemsSection() {
   return (
     <section
       id="systems"
-      className="relative z-10 mx-auto w-full max-w-[1360px] scroll-mt-24 px-6 py-24 sm:px-10 lg:px-12"
+      className="relative z-10 mx-auto w-full max-w-[1360px] scroll-mt-24 px-4 py-16 sm:px-10 sm:py-24 lg:px-12"
     >
       {/* Section Header */}
       <motion.div
@@ -792,7 +792,7 @@ export function SystemsSection() {
       >
         <div
           ref={containerRef}
-          className="relative h-[460px] w-full overflow-hidden md:h-[520px]"
+          className="relative h-[380px] w-full overflow-hidden sm:h-[440px] md:h-[520px]"
         >
           {/* Subtle Radial Grid Background */}
           <div

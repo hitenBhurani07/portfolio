@@ -6,7 +6,7 @@ const FOOTER_LINKS = [
   },
   {
     label: "LeetCode",
-    href: "https://leetcode.com/u/YOUR_LEETCODE_USERNAME",
+    href: "https://leetcode.com/u/hitenbhurani07/",
     external: true,
   },
   {
